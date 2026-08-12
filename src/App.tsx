@@ -167,7 +167,7 @@ export default function App() {
           style={{ minHeight: "100vh" }}
         >
           <div
-            className="md:absolute md:top-1/2 md:left-[7%] md:-translate-y-1/2 max-w-2xl"
+            className="md:absolute md:top-1/2 md:left-[7%] md:-translate-y-1/2 max-w-2xl md:max-w-none md:w-[52vw]"
           >
             <div className="flex items-center gap-4 mb-8 fade-up">
               <div
@@ -190,13 +190,11 @@ export default function App() {
             </div>
 
             <h1
-              className="font-syne font-extrabold fade-up"
+              className="hero-title font-syne font-extrabold fade-up"
               style={{
-                fontSize: "clamp(40px, 12vw, 120px)",
                 color: "var(--white)",
                 lineHeight: 0.9,
                 letterSpacing: "-0.02em",
-                wordBreak: "break-word",
               }}
             >
               SEU
