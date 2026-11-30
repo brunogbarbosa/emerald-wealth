@@ -20,15 +20,13 @@ if ((await sharp(portrait).stats()).isOpaque) {
   throw new Error("A máscara do retrato precisa produzir transparência.");
 }
 const variants = [
-  { name: "leticia-hero", height: 1096, widths: [480, 760, 1024] },
-  { name: "leticia-hero-mobile", height: 674, widths: [480, 760] },
+  { name: "leticia-retrato", widths: [480, 760, 1024] },
 ];
 
 await Promise.all([
-  ...variants.flatMap(({ name, height, widths }) =>
+  ...variants.flatMap(({ name, widths }) =>
     widths.flatMap((width) => {
-      const crop = { left: 0, top: 110, width: 1024, height };
-      const image = sharp(portrait).extract(crop).resize(width);
+      const image = sharp(portrait).resize(width);
       const path = "dist/media/" + name + "-" + width;
       return [
         image
@@ -66,7 +64,7 @@ await Promise.all([
     .toFile("dist/media/apple-touch-icon.png"),
 ]);
 
-for (const image of ["leticia-hero-mobile-480.avif", "leticia-hero-760.webp"]) {
+for (const image of ["leticia-retrato-480.avif", "leticia-retrato-760.webp"]) {
   if (!(await sharp("dist/media/" + image).metadata()).hasAlpha) {
     throw new Error("O formato de saída precisa preservar a transparência do retrato.");
   }

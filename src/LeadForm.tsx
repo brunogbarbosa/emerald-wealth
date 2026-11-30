@@ -41,13 +41,19 @@ export function WhatsAppLink({
   );
 }
 
-export function LeadForm() {
+export function LeadForm({
+  selectedGoal,
+  onGoalChange,
+}: {
+  selectedGoal: string;
+  onGoalChange: (goal: string) => void;
+}) {
   const [state, setState] = useState<"idle" | "pending" | "handoff" | "received" | "error">("idle");
   const [handoffUrl, setHandoffUrl] = useState(whatsappLink());
   const requestId = useRef("");
   const requestInFlight = useRef(false);
   const confirmation = useRef<HTMLHeadingElement>(null);
-  const [draft, setDraft] = useState({ name: "", phone: "", goal: "" });
+  const [draft, setDraft] = useState({ name: "", phone: "" });
 
   useEffect(() => {
     if (state === "handoff" || state === "received") confirmation.current?.focus();
@@ -81,7 +87,7 @@ export function LeadForm() {
       return;
     }
 
-    setDraft({ name, phone: phoneValue, goal });
+    setDraft({ name, phone: phoneValue });
     const link = whatsappLink(name, goal, phone);
     setHandoffUrl(link);
 
@@ -200,7 +206,13 @@ export function LeadForm() {
         <div className="field">
           <label htmlFor="lead-goal">Seu objetivo</label>
           <div className="field-select">
-            <select id="lead-goal" name="goal" defaultValue={draft.goal} required>
+            <select
+              id="lead-goal"
+              name="goal"
+              value={selectedGoal}
+              onChange={(event) => onGoalChange(event.currentTarget.value)}
+              required
+            >
               <option value="" disabled>
                 Selecione seu objetivo
               </option>

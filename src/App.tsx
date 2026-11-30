@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   BadgeCheck,
   Compass,
@@ -98,7 +100,56 @@ function MobileContact() {
   ) : null;
 }
 
+
+function ClientStories() {
+  const [active, setActive] = useState(0);
+  const { quote, image, width, height, alt } = testimonials[active];
+
+  return (
+    <div className="testimonials" data-reveal>
+      <div className="testimonial-copy">
+        <h2 id="depoimentos">O que os clientes dizem</h2>
+        <blockquote aria-live="polite" aria-atomic="true">“{quote}”</blockquote>
+        <div className="story-controls" aria-label="Escolher depoimento">
+          <button
+            type="button"
+            aria-label="Depoimento anterior"
+            onClick={() => setActive((active + testimonials.length - 1) % testimonials.length)}
+          >
+            <ArrowLeft size={18} aria-hidden="true" />
+          </button>
+          <span aria-label={`Depoimento ${active + 1} de ${testimonials.length}`}>
+            {active + 1} / {testimonials.length}
+          </span>
+          <button
+            type="button"
+            aria-label="Próximo depoimento"
+            onClick={() => setActive((active + 1) % testimonials.length)}
+          >
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <figure className="message-preview">
+        <img
+          key={image}
+          src={import.meta.env.DEV ? "/src/assets/" + image + ".png" : "/media/" + image + ".webp"}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>Mensagem original no WhatsApp</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+const stepIcons = [Target, MessageCircle, Compass];
+
 export default function App() {
+  const [selectedGoal, setSelectedGoal] = useState("");
   usePageReveals();
 
   return (
@@ -123,14 +174,17 @@ export default function App() {
         <section id="top" className="hero" aria-labelledby="hero-title">
           <div className="container hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow">Conversa inicial sem compromisso</p>
+              <p className="eyebrow">Assessoria de investimentos</p>
               <h1 id="hero-title">
-                Converse sobre seus <em>investimentos.</em>
+                Seus investimentos,<br /><em>com um plano.</em>
               </h1>
-              <p className="hero-intro">Para começar a investir ou rever sua carteira.</p>
+              <p className="hero-intro">
+                Orientação para começar a investir ou revisar sua carteira com Letícia Cristina,
+                assessora da InvestSmart · XP.
+              </p>
 
               <div id="contato" className="hero-form" tabIndex={-1}>
-                <LeadForm />
+                <LeadForm selectedGoal={selectedGoal} onGoalChange={setSelectedGoal} />
               </div>
             </div>
 
@@ -140,37 +194,21 @@ export default function App() {
                   <>
                     <source
                       type="image/avif"
-                      media="(max-width: 899px)"
-                      srcSet="/media/leticia-hero-mobile-480.avif 480w, /media/leticia-hero-mobile-760.avif 760w"
-                      sizes="100vw"
+                      srcSet="/media/leticia-retrato-480.avif 480w, /media/leticia-retrato-760.avif 760w, /media/leticia-retrato-1024.avif 1024w"
+                      sizes="(min-width: 1200px) 480px, (min-width: 900px) 43vw, (min-width: 500px) 347px, 81vw"
                     />
                     <source
                       type="image/webp"
-                      media="(max-width: 899px)"
-                      srcSet="/media/leticia-hero-mobile-480.webp 480w, /media/leticia-hero-mobile-760.webp 760w"
-                      sizes="100vw"
-                    />
-                    <source
-                      type="image/avif"
-                      srcSet="/media/leticia-hero-480.avif 480w, /media/leticia-hero-760.avif 760w, /media/leticia-hero-1024.avif 1024w"
-                      sizes="(min-width: 1200px) 566px, (min-width: 900px) 48vw, 100vw"
-                    />
-                    <source
-                      type="image/webp"
-                      srcSet="/media/leticia-hero-480.webp 480w, /media/leticia-hero-760.webp 760w, /media/leticia-hero-1024.webp 1024w"
-                      sizes="(min-width: 1200px) 566px, (min-width: 900px) 48vw, 100vw"
+                      srcSet="/media/leticia-retrato-480.webp 480w, /media/leticia-retrato-760.webp 760w, /media/leticia-retrato-1024.webp 1024w"
+                      sizes="(min-width: 1200px) 480px, (min-width: 900px) 43vw, (min-width: 500px) 347px, 81vw"
                     />
                   </>
                 )}
                 <img
-                  src={
-                    import.meta.env.DEV
-                      ? "/src/assets/leticia-hero-original.png"
-                      : "/media/leticia-hero-760.webp"
-                  }
+                  src={import.meta.env.DEV ? "/src/assets/leticia-hero-original.png" : "/media/leticia-retrato-760.webp"}
                   alt="Letícia Cristina, assessora de investimentos"
                   width="1024"
-                  height="1096"
+                  height="1536"
                   fetchPriority="high"
                 />
               </picture>
@@ -199,21 +237,24 @@ export default function App() {
         </section>
 
         <section id="servicos" className="section section--base" aria-labelledby="solucao">
-          <div className="container service-grid">
-            <div data-reveal>
-              <p className="eyebrow">Assessoria de investimentos</p>
-              <h2 id="solucao">Por onde começar?</h2>
+          <div className="container">
+            <div className="service-heading" data-reveal>
+              <h2 id="solucao">Qual é o seu próximo objetivo?</h2>
+              <p>Escolha por onde quer começar.</p>
             </div>
             <ul className="benefits" data-reveal>
-              {benefits.map(({ key, title, text }) => {
+              {benefits.map(({ key, goal, title, text }) => {
                 const Icon = icons[key];
                 return (
                   <li key={key}>
-                    <Icon size={20} aria-hidden="true" />
-                    <div>
-                      <h3>{title}</h3>
-                      <p>{text}</p>
-                    </div>
+                    <a className="goal-card" href="#contato" onClick={() => setSelectedGoal(goal)}>
+                      <Icon className="goal-icon" size={23} aria-hidden="true" />
+                      <div>
+                        <h3>{title}</h3>
+                        <p>{text}</p>
+                      </div>
+                      <ArrowUpRight className="goal-arrow" size={18} aria-hidden="true" />
+                    </a>
                   </li>
                 );
               })}
@@ -250,85 +291,48 @@ export default function App() {
           </div>
         </section>
 
-        <section className="section section--base" aria-labelledby="depoimentos">
+        <section className="section social-proof" aria-labelledby="depoimentos">
           <div className="container">
-            <div className="section-intro" data-reveal>
-              <h2 id="depoimentos">O que os clientes dizem</h2>
+            <ClientStories />
+          </div>
+        </section>
+
+        <section className="section next-step" aria-labelledby="fechamento">
+          <div className="container decision-grid">
+            <div className="conversation-panel closing-contact process" data-reveal>
+              <p className="eyebrow">Conversa inicial sem compromisso</p>
+              <h2 id="fechamento">Seu próximo passo<br />começa aqui.</h2>
+              <ol className="steps" aria-label="Como é a primeira conversa">
+                {steps.map(({ title }, index) => {
+                  const Icon = stepIcons[index];
+                  return (
+                    <li key={title}>
+                      <span className="step-icon"><Icon size={22} aria-hidden="true" /></span>
+                      <h3>{title}</h3>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div className="contact-actions">
+                <ContactLink />
+                <WhatsAppLink position="contact_direct" className="text-link">
+                  <MessageCircle size={16} aria-hidden="true" /> Chamar no WhatsApp
+                </WhatsAppLink>
+              </div>
             </div>
-            <div className="testimonials" data-reveal>
-              {testimonials.map(({ quote, image, width, height, alt }) => (
-                <article className="testimonial" key={image}>
-                  <blockquote>“{quote}”</blockquote>
-                  <details className="original-message">
+            <div className="faq-block" data-reveal>
+              <h2 id="perguntas">Dúvidas rápidas</h2>
+              <div className="faq">
+                {questions.map(({ title, text }) => (
+                  <details key={title} name="faq">
                     <summary>
-                      Ver mensagem original <Plus size={16} aria-hidden="true" />
+                      {title}
+                      <Plus size={18} aria-hidden="true" />
                     </summary>
-                    <img
-                      src={
-                        import.meta.env.DEV
-                          ? "/src/assets/" + image + ".png"
-                          : "/media/" + image + ".webp"
-                      }
-                      alt={alt}
-                      width={width}
-                      height={height}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </details>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section section--surface" aria-labelledby="passos">
-          <div className="container process" data-reveal>
-            <h2 id="passos">Como é a primeira conversa</h2>
-            <ol className="steps">
-              {steps.map(({ title, text }, index) => (
-                <li key={title}>
-                  <span aria-hidden="true">0{index + 1}</span>
-                  <div>
-                    <h3>{title}</h3>
                     <p>{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="section section--base" aria-labelledby="perguntas">
-          <div className="container faq-grid">
-            <h2 id="perguntas" data-reveal>
-              Perguntas frequentes
-            </h2>
-            <div className="faq" data-reveal>
-              {questions.map(({ title, text }) => (
-                <details key={title} name="faq">
-                  <summary>
-                    {title}
-                    <Plus size={18} aria-hidden="true" />
-                  </summary>
-                  <p>{text}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="section section--deep contact" aria-labelledby="fechamento">
-          <div className="container contact-grid closing-contact" data-reveal>
-            <div>
-              <h2 id="fechamento">Vamos conversar?</h2>
-              <p>Conversa inicial sem compromisso.</p>
-            </div>
-            <div className="contact-actions">
-              <ContactLink />
-              <WhatsAppLink position="contact_direct" className="text-link">
-                <MessageCircle size={16} aria-hidden="true" /> Chamar no WhatsApp
-              </WhatsAppLink>
+                  </details>
+                ))}
+              </div>
             </div>
           </div>
         </section>

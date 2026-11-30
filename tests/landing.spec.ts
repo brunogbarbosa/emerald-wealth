@@ -57,7 +57,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   }
 
   const process = page.locator(".process");
-  await expect(process.getByRole("heading", { name: "Como é a primeira conversa" })).toBeVisible();
+  await expect(process.getByRole("heading", { name: "Seu próximo passo começa aqui." })).toBeVisible();
   await expect(process.locator(".steps li")).toHaveCount(3);
   if (["desktop", "firefox"].includes(info.project.name)) {
     const header = (await page.locator(".site-header").boundingBox())!;
@@ -67,21 +67,23 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     await process.screenshot({ path: "qa/" + info.project.name + "-process.png" });
   }
 
-  const faq = page.getByText("O atendimento pode ser online?", { exact: true });
+  const faq = page.getByText("O atendimento é online?", { exact: true });
   await faq.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Sim. O atendimento é online", { exact: false })).toBeVisible();
-  const evidence = page.getByText("Ver mensagem original").first();
-  await evidence.click();
+  const proof = page.locator(".message-preview img");
   await expect
-    .poll(() =>
-      page
-        .locator(".testimonial img")
-        .first()
-        .evaluate((image: HTMLImageElement) => image.naturalWidth),
-    )
+    .poll(() => proof.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
-  await evidence.click();
+  await expect(proof).toHaveAttribute("src", "/media/wa-2.webp");
+  await page.getByRole("button", { name: "Próximo depoimento" }).click();
+  await expect(proof).toHaveAttribute("src", "/media/wa-1.webp");
+  await expect(page.locator(".testimonial-copy blockquote")).toContainText("minha carteira");
+  await page.getByRole("button", { name: "Depoimento anterior" }).click();
+  await expect(proof).toHaveAttribute("src", "/media/wa-2.webp");
+  await page.locator(".goal-card").filter({ hasText: "Rever a carteira" }).click();
+  await expect(page.getByLabel("Seu objetivo")).toHaveValue("revisar");
+  await expect(page.getByLabel("Nome completo")).toBeInViewport();
   if (!campaignMode && ["desktop", "mobile"].includes(info.project.name)) {
     const about = page.locator(".about-portrait img");
     await about.scrollIntoViewIfNeeded();
@@ -94,6 +96,8 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator(".mobile-contact")).not.toBeVisible();
     await page.screenshot({ path: "qa/" + info.project.name + "-full.png", fullPage: true });
+    await page.locator(".social-proof").screenshot({ path: "qa/" + info.project.name + "-stories.png" });
+    await page.locator(".decision-grid").screenshot({ path: "qa/" + info.project.name + "-decision.png" });
   }
   await page.locator(".closing-contact").getByRole("link", { name: "Agendar conversa" }).click();
   await expect(page).toHaveURL(/#contato$/);
@@ -275,9 +279,15 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
   const portrait = page.locator(".hero-portrait");
   await expect(heading).toHaveCSS("font-family", /Inter/);
   await expect(page.locator(".header-action")).not.toBeVisible();
+  await expect(portrait.locator("img")).toHaveCSS("object-fit", "contain");
+  const proportions = await portrait.locator("img").evaluate((image: HTMLImageElement) => ({
+    width: image.naturalWidth,
+    height: image.naturalHeight,
+  }));
+  expect(proportions.height / proportions.width).toBeGreaterThan(1.4);
   await expect
     .poll(() => portrait.locator("img").evaluate((image) => image.currentSrc))
-    .toContain("leticia-hero-mobile-");
+    .toContain("leticia-retrato-");
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 568 });
     await expect(cta).toBeInViewport({ ratio: 1 });

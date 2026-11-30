@@ -1,18 +1,21 @@
 export const benefits = [
   {
     key: "compass",
+    goal: "comecar",
     title: "Começar a investir",
-    text: "Escolha o primeiro passo de acordo com seu objetivo.",
+    text: "Dê o primeiro passo com orientação.",
   },
   {
     key: "layers",
+    goal: "revisar",
     title: "Rever a carteira",
-    text: "Entenda os prazos, a liquidez e os riscos dos seus investimentos.",
+    text: "Entenda o que faz sentido manter ou rever.",
   },
   {
     key: "target",
+    goal: "planejar",
     title: "Planejar um objetivo",
-    text: "Organize seus investimentos em torno do que você quer realizar.",
+    text: "Conecte suas escolhas ao que quer realizar.",
   },
 ] as const;
 
@@ -41,39 +44,30 @@ export const testimonials = [
 ];
 
 export const steps = [
-  {
-    title: "Diga sua prioridade",
-    text: "Conte o que quer resolver.",
-  },
-  {
-    title: "Converse com a Letícia",
-    text: "Fale sobre seus planos, prazos e dúvidas.",
-  },
-  {
-    title: "Entenda o próximo passo",
-    text: "Veja o que vale avaliar para o seu perfil.",
-  },
+  { title: "Seu objetivo" },
+  { title: "Uma conversa" },
+  { title: "Próximos passos" },
 ];
 
 export const questions = [
   {
-    title: "A primeira conversa tem algum compromisso?",
+    title: "A conversa tem compromisso?",
     text: "A conversa inicial é sem compromisso. Se quiser avançar, você pode esclarecer as condições e a remuneração antes de decidir.",
   },
   {
-    title: "Preciso abrir conta na XP ou transferir meus investimentos?",
+    title: "Preciso ter conta na XP?",
     text: "Você pode conversar sobre a assessoria antes de decidir sobre conta ou transferência.",
   },
   {
-    title: "Posso conversar mesmo se estiver começando a investir?",
+    title: "Posso conversar se estou começando?",
     text: "Sim. Você pode conversar sobre seus primeiros passos ou sobre o que já investe.",
   },
   {
-    title: "O atendimento pode ser online?",
+    title: "O atendimento é online?",
     text: "Sim. O atendimento é online em todo o Brasil ou presencial em Volta Redonda (RJ).",
   },
   {
-    title: "Quem toma as decisões sobre os meus investimentos?",
+    title: "Quem decide onde investir?",
     text: "Você decide. A assessoria explica as alternativas da XP e os riscos de cada uma.",
   },
 ];
