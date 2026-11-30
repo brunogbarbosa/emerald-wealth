@@ -107,8 +107,6 @@ section[id], #contato, #perguntas, #privacidade, #conteudo { scroll-margin-top: 
 }
 .wordmark-copy span { font-weight: 750; }
 .wordmark-copy strong { color: var(--muted); font-weight: 500; }
-.header-nav, .header-action { display: none; }
-
 .button {
   min-height: 48px;
   display: inline-flex;
@@ -143,6 +141,8 @@ section[id], #contato, #perguntas, #privacidade, #conteudo { scroll-margin-top: 
   border-color: var(--emerald);
   background: #123128;
 }
+
+.header-nav, .header-action { display: none; }
 
 .visually-hidden, .credential-detail {
   position: absolute;
@@ -676,6 +676,11 @@ body:has(.consent-panel) .mobile-contact { visibility: hidden; }
     border-color: transparent;
   }
   .process > .button--dark:hover { background: var(--emerald-hover); }
+}
+
+@media (min-width: 1200px) {
+  .header-inner { width: min(84%, 1392px); }
+  .hero-grid { width: min(78.2%, 1306px); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

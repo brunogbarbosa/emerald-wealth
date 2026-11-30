@@ -33,6 +33,9 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     page.viewportSize()!.width,
   );
   await page.screenshot({ path: "qa/" + info.project.name + "-hero.png", animations: "disabled" });
+  if (!campaignMode && info.project.name === "mobile") {
+    await page.locator("#top").screenshot({ path: "qa/mobile-composition.png", scale: "css" });
+  }
 
   await page
     .getByRole("link", { name: "Agendar conversa" })
@@ -265,6 +268,7 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
   const cta = page.getByRole("form").getByRole("button", { name: "Agendar conversa" });
   const portrait = page.locator(".hero-portrait");
   await expect(heading).toHaveCSS("font-family", /Inter/);
+  await expect(page.locator(".header-action")).not.toBeVisible();
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 568 });
     await expect(cta).toBeInViewport({ ratio: 1 });

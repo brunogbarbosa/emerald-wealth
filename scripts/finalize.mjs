@@ -6,11 +6,19 @@ await mkdir("dist/media", { recursive: true });
 
 const hero = "public/leticia-1.png";
 const about = "public/leticia-2.png";
-const portrait = await sharp("src/assets/leticia-hero-original.png")
-  .removeAlpha()
-  .joinChannel("src/assets/leticia-hero-alpha.png")
+const rgb = await sharp("src/assets/leticia-hero-original.png").removeAlpha().png().toBuffer();
+const { data: alpha, info: mask } = await sharp("src/assets/leticia-hero-alpha.png")
+  .extractChannel(0)
+  .raw()
+  .toBuffer({ resolveWithObject: true });
+const portrait = await sharp(rgb)
+  .joinChannel(alpha, { raw: { width: mask.width, height: mask.height, channels: 1 } })
   .png()
   .toBuffer();
+
+if ((await sharp(portrait).stats()).isOpaque) {
+  throw new Error("A máscara do retrato precisa produzir transparência.");
+}
 const heroCrop = { left: 0, top: 110, width: 1024, height: 1096 };
 
 await Promise.all([
@@ -49,6 +57,12 @@ await Promise.all([
     .png()
     .toFile("dist/media/apple-touch-icon.png"),
 ]);
+
+for (const image of ["leticia-hero-480.avif", "leticia-hero-760.webp"]) {
+  if (!(await sharp("dist/media/" + image).metadata()).hasAlpha) {
+    throw new Error("O formato de saída precisa preservar a transparência do retrato.");
+  }
+}
 
 await sharp("public/og-image.png.png")
   .resize(1200, 630)
