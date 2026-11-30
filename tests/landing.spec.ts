@@ -51,7 +51,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     .screenshot({ path: "qa/" + info.project.name + "-contact.png", animations: "disabled" });
   await page
     .locator("#servicos")
-    .evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + scrollY));
+    .evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + scrollY + 24));
   if (["mobile", "webkit"].includes(info.project.name)) {
     await expect(page.locator(".mobile-contact")).toBeVisible();
   }
