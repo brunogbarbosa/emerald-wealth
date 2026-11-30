@@ -1,17 +1,15 @@
-import { setUpLanding } from "./landing";
+import { StrictMode } from "react";
+import { createRoot, hydrateRoot } from "react-dom/client";
+
+import App from "./App";
 import "./styles.css";
 
-if (import.meta.env.DEV) {
-  void Promise.all([
-    import("react"),
-    import("react-dom"),
-    import("react-dom/client"),
-    import("./App"),
-  ]).then(([{ createElement }, { flushSync }, { createRoot }, { default: App }]) => {
-    const root = createRoot(document.getElementById("root")!);
-    flushSync(() => root.render(createElement(App)));
-    setUpLanding();
-  });
-} else {
-  setUpLanding();
-}
+const root = document.getElementById("root")!;
+const app = (
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+
+if (root.hasChildNodes()) hydrateRoot(root, app);
+else createRoot(root).render(app);

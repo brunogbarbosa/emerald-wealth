@@ -47,8 +47,9 @@ jobs:
           path: |
             qa/
             test-results/
-      - name: Verificar GTM, consentimento e clique no WhatsApp
+      - name: Verificar GTM, consentimento e recebimento
         env:
+          VITE_LEAD_CAPTURE_MODE: webhook
           VITE_GTM_ID: GTM-AAAAAAA
           VITE_GA4_ID: G-TEST0000
           VITE_META_PIXEL_ID: "1234567890123"
@@ -58,6 +59,7 @@ jobs:
           bunx playwright test --project=desktop --project=mobile
       - name: Verificar GA4, Google Ads e Meta Pixel no modo direto
         env:
+          VITE_LEAD_CAPTURE_MODE: webhook
           VITE_GA4_ID: G-TEST0000
           VITE_GOOGLE_ADS_ID: AW-987654321
           VITE_GOOGLE_ADS_LEAD_LABEL: fake_label
@@ -78,7 +80,6 @@ jobs:
         run: |
           curl -fsS "$SITE/" -o "$RUNNER_TEMP/landing.html"
           grep -Fq 'id="hero-title"' "$RUNNER_TEMP/landing.html"
-          grep -Fq 'https://wa.me/5524988116465' "$RUNNER_TEMP/landing.html"
           curl -fsSI "$SITE/media/leticia-hero-760.avif" | grep -iq '^content-type: image/avif'
           status=$(curl -sS -o "$RUNNER_TEMP/lead.json" -w '%{http_code}' "$SITE/api/lead")
           test "$status" = 405

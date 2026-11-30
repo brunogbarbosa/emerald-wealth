@@ -5,6 +5,7 @@ import { render } from "../dist-ssr/entry-server.js";
 await mkdir("dist/media", { recursive: true });
 
 const hero = "public/leticia-1.png";
+const about = "public/leticia-2.png";
 
 await Promise.all([
   ...[480, 760, 853].flatMap((width) => [
@@ -17,7 +18,13 @@ await Promise.all([
       .webp({ quality: 81 })
       .toFile("dist/media/leticia-hero-" + width + ".webp"),
   ]),
-  ...[1, 2].map((index) =>
+  ...[480, 800].map((width) =>
+    sharp(about)
+      .resize(width)
+      .webp({ quality: 80 })
+      .toFile("dist/media/leticia-assessora-" + width + ".webp"),
+  ),
+  ...[1, 2, 3].map((index) =>
     sharp("src/assets/wa-" + index + ".png")
       .resize(644)
       .webp({ quality: 85 })
