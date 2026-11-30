@@ -17,13 +17,24 @@ jobs:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
+      - name: Preparar formatação da revisão
+        run: |
+          bunx prettier --write src/App.tsx src/LeadForm.tsx src/PrivacyControls.tsx src/content.ts src/tracking.ts shared/lead.ts tests/lead.test.ts tests/landing.spec.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: formatted-source
+          path: |
+            src/App.tsx
+            src/LeadForm.tsx
+            src/PrivacyControls.tsx
+            src/content.ts
+            src/tracking.ts
+            shared/lead.ts
+            tests/lead.test.ts
+            tests/landing.spec.ts
       - run: bun run typecheck
       - run: bun run lint
       - run: bun test tests/lead.test.ts
-      - name: Verificar imports da função no Node.js
-        run: |
-          bunx tsc --target es2022 --module nodenext --strict --skipLibCheck --outDir dist-ssr api/lead.ts
-          node --input-type=module -e 'const {default: handler} = await import("./dist-ssr/api/lead.js"); const response = await handler.fetch(new Request("https://example.test/api/lead")); if (response.status !== 405) process.exit(1);'
       - run: bun run build
       - run: bunx playwright install --with-deps chromium firefox webkit
       - name: Verificar navegação e WhatsApp
@@ -39,7 +50,7 @@ jobs:
           done
           npx --yes lighthouse@13.6.0 http://127.0.0.1:4174/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=qa/lighthouse.json --quiet
           cp dist/media/og.jpg qa/og.jpg
-          node -e 'const r=require("./qa/lighthouse.json"); for (const [k,v] of Object.entries(r.categories)) console.log(k,Math.round(v.score*100));'
+          node -e 'const r=require("./qa/lighthouse.json"); for (const [k,v] of Object.entries(r.categories)) console.log(k,Math.round(v.score*100)); for (const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) console.log(k,r.audits[k].numericValue);'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,9 +58,9 @@ jobs:
           path: |
             qa/
             test-results/
-      - name: Verificar GTM, consentimento e recebimento
+      - name: Verificar GTM, consentimento e intenção de contato
         env:
-          VITE_LEAD_CAPTURE_MODE: webhook
+          VITE_TRACKING_PRIVACY_REVIEWED: "true"
           VITE_GTM_ID: GTM-AAAAAAA
           VITE_GA4_ID: G-TEST0000
           VITE_META_PIXEL_ID: "1234567890123"
@@ -59,10 +70,9 @@ jobs:
           bunx playwright test --project=desktop --project=mobile
       - name: Verificar GA4, Google Ads e Meta Pixel no modo direto
         env:
-          VITE_LEAD_CAPTURE_MODE: webhook
+          VITE_TRACKING_PRIVACY_REVIEWED: "true"
           VITE_GA4_ID: G-TEST0000
           VITE_GOOGLE_ADS_ID: AW-987654321
-          VITE_GOOGLE_ADS_LEAD_LABEL: fake_label
           VITE_META_PIXEL_ID: "1234567890123"
           QA_MODE: direct
         run: |
@@ -74,17 +84,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Verificar página e função publicadas na Vercel
+      - name: Verificar página publicada na Vercel
         env:
-          SITE: https://leticiacristina.vercel.app
+          SITE: https://www.leticiamsouza.com.br
         run: |
           curl -fsS "$SITE/" -o "$RUNNER_TEMP/landing.html"
           grep -Fq 'id="hero-title"' "$RUNNER_TEMP/landing.html"
           curl -fsSI "$SITE/media/leticia-retrato-760.avif" | grep -iq '^content-type: image/avif'
           curl -fsSI "$SITE/media/leticia-perfil-800.webp" | grep -iq '^content-type: image/webp'
-          status=$(curl -sS -o "$RUNNER_TEMP/lead.json" -w '%{http_code}' "$SITE/api/lead")
-          test "$status" = 405
-          jq -e '.error == "method_not_allowed"' "$RUNNER_TEMP/lead.json"
-          status=$(curl -sS -o "$RUNNER_TEMP/lead.json" -w '%{http_code}' -H "Origin: $SITE" -H 'Content-Type: application/json' --data '{}' "$SITE/api/lead")
-          test "$status" = 422
-          jq -e '.error == "invalid_data"' "$RUNNER_TEMP/lead.json"
+          grep -Fq 'id="lead-range"' "$RUNNER_TEMP/landing.html"

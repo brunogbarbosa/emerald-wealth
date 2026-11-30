@@ -39,20 +39,15 @@ export function PrivacyControls() {
       <details id="privacidade">
         <summary>Privacidade e dados</summary>
         <p>
-          Letícia Cristina usa os dados que você compartilha para responder ao seu pedido de
-          conversa. Ao continuar pelo WhatsApp, você revisa a mensagem antes de enviar e o serviço
-          também trata dados conforme a própria política de privacidade.
+          O site usa seu nome, objetivo e a faixa escolhida para preparar uma mensagem no
+          WhatsApp. Os campos permanecem apenas nesta visita. Por lá, você pode revisar, editar e
+          decidir se quer enviar a mensagem à Letícia. O WhatsApp trata dados conforme sua
+          <a href="https://www.whatsapp.com/legal/privacy-policy"> política de privacidade</a>.
         </p>
-        {import.meta.env.VITE_LEAD_CAPTURE_MODE === "webhook" && (
-          <p>
-            Se pedir retorno pelo formulário, o serviço de atendimento recebe seu nome, número de
-            WhatsApp e objetivo para organizar o contato.
-          </p>
-        )}
         {hasTracking && (
           <p>
             Se você autorizar, usamos cookies e informações da campanha com Google ou Meta para
-            medir visitas, anúncios e contatos. Nome e telefone ficam fora dos eventos de campanha.
+            medir visitas, anúncios e interações. Nome, objetivo escolhido, faixa de valor e mensagem ficam fora dos eventos de campanha.
             Você pode ajustar sua escolha a qualquer momento.
           </p>
         )}

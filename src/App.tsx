@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Compass,
+  Menu,
   Laptop,
   Layers3,
   MapPin,
@@ -15,8 +16,9 @@ import {
   X,
 } from "lucide-react";
 import { benefits, questions, steps, testimonials } from "./content";
-import { LeadForm, WhatsAppLink } from "./LeadForm";
+import { contactLabel, LeadForm, WhatsAppLink } from "./LeadForm";
 import { PrivacyControls } from "./PrivacyControls";
+import { track } from "./tracking";
 
 const icons = { compass: Compass, layers: Layers3, target: Target };
 
@@ -52,17 +54,80 @@ function Wordmark() {
       </span>
       <div className="wordmark-copy">
         <span>Letícia Cristina</span>
-        <strong>InvestSmart · XP Investimentos</strong>
+        <strong>XP Investimentos <span>· InvestSmart</span></strong>
       </div>
     </div>
   );
 }
 
-function ContactLink({ className = "button button--primary" }: { className?: string }) {
+const navigation = [
+  ["#top", "Início"],
+  ["#servicos", "Assessoria"],
+  ["#sobre", "Sobre"],
+  ["#perguntas", "Dúvidas"],
+] as const;
+
+function ContactLink({
+  className = "button button--primary",
+  position,
+  children = contactLabel,
+}: {
+  className?: string;
+  position: "header" | "mobile_bar" | "process" | "closing";
+  children?: string;
+}) {
   return (
-    <a className={className} href="#contato">
-      Agendar conversa <ArrowUpRight aria-hidden="true" size={16} />
+    <a className={className} href="#contato" onClick={() => track("cta_click", position)}>
+      {children} <ArrowUpRight aria-hidden="true" size={16} />
     </a>
+  );
+}
+
+function Header() {
+  const mobileMenu = useRef<HTMLDialogElement>(null);
+  const links = navigation.map(([href, label]) => (
+    <a key={href} href={href} onClick={() => mobileMenu.current?.close()}>
+      {label}
+    </a>
+  ));
+
+  return (
+    <header className="site-header">
+      <div className="container header-inner">
+        <Wordmark />
+        <nav className="header-nav" aria-label="Navegação principal">{links}</nav>
+        <ContactLink className="button button--outline header-action" position="header">
+          Quero conversar
+        </ContactLink>
+        <button
+          className="menu-button"
+          type="button"
+          aria-label="Abrir menu"
+          onClick={() => mobileMenu.current?.showModal()}
+        >
+          <Menu size={22} aria-hidden="true" />
+        </button>
+      </div>
+      <dialog className="mobile-menu" ref={mobileMenu} aria-labelledby="menu-title">
+        <div className="message-dialog-header">
+          <h2 id="menu-title">Navegação</h2>
+          <button
+            type="button"
+            aria-label="Fechar menu"
+            onClick={() => mobileMenu.current?.close()}
+          >
+            <X size={22} aria-hidden="true" />
+          </button>
+        </div>
+        <nav aria-label="Navegação mobile">
+          {links}
+          <a href="#contato" onClick={() => {
+            mobileMenu.current?.close();
+            track("cta_click", "header");
+          }}>Quero conversar</a>
+        </nav>
+      </dialog>
+    </header>
   );
 }
 
@@ -72,31 +137,25 @@ function MobileContact() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
 
-    let afterHero = false;
-    let nearContact = false;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.target.id === "top") {
-            afterHero = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
-          } else {
-            nearContact = entry.isIntersecting;
-          }
-        }
-        setVisible(afterHero && !nearContact);
-      },
-      { rootMargin: "0px 0px 60px" },
-    );
-    for (const id of ["top", "contato"]) {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    }
+    const contact = document.getElementById("contato");
+    const closing = document.getElementById("fechamento");
+    const footer = document.querySelector(".site-footer");
+    if (!contact || !closing || !footer) return;
+
+    const observer = new IntersectionObserver(() => {
+      const top = contact.getBoundingClientRect().bottom;
+      const viewport = window.innerHeight;
+      const closingVisible = closing.getBoundingClientRect().top < viewport;
+      const footerVisible = footer.getBoundingClientRect().top < viewport;
+      setVisible(top < 0 && !closingVisible && !footerVisible);
+    });
+    for (const element of [contact, closing, footer]) observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   return visible ? (
     <aside className="mobile-contact" aria-label="Solicitar uma conversa">
-      <ContactLink />
+      <ContactLink position="mobile_bar">Quero conversar</ContactLink>
     </aside>
   ) : null;
 }
@@ -112,7 +171,7 @@ function ClientStories() {
   return (
     <div className="testimonials" data-reveal>
       <div className="testimonial-copy">
-        <h2 id="depoimentos">O que os clientes dizem</h2>
+        <h2 id="depoimentos">Confiança construída no acompanhamento</h2>
         <blockquote aria-live="polite" aria-atomic="true">
           “{quote}”
         </blockquote>
@@ -141,7 +200,10 @@ function ClientStories() {
           className="message-open"
           type="button"
           aria-label="Ampliar mensagem original"
-          onClick={() => message.current?.showModal()}
+          onClick={() => {
+            message.current?.showModal();
+            track("testimonial_open", "testimonials");
+          }}
         >
           <img
             key={image}
@@ -153,7 +215,7 @@ function ClientStories() {
             decoding="async"
           />
         </button>
-        <figcaption>Mensagem original · Toque para ampliar</figcaption>
+        <figcaption>Mensagem original · Ampliar</figcaption>
       </figure>
       <dialog className="message-dialog" ref={message} aria-labelledby="message-title">
         <div className="message-dialog-header">
@@ -172,8 +234,6 @@ function ClientStories() {
   );
 }
 
-const stepIcons = [Target, MessageCircle, Compass];
-
 export default function App() {
   const [selectedGoal, setSelectedGoal] = useState("");
   usePageReveals();
@@ -183,32 +243,18 @@ export default function App() {
       <a className="skip-link" href="#conteudo">
         Ir para o conteúdo
       </a>
-      <header className="site-header">
-        <div className="container header-inner">
-          <Wordmark />
-          <nav className="header-nav" aria-label="Navegação principal">
-            <a href="#top">Início</a>
-            <a href="#sobre">Sobre</a>
-            <a href="#servicos">Assessoria</a>
-            <a href="#perguntas">Dúvidas</a>
-          </nav>
-          <ContactLink className="button button--outline header-action" />
-        </div>
-      </header>
+      <Header />
 
       <main id="conteudo" tabIndex={-1}>
         <section id="top" className="hero" aria-labelledby="hero-title">
           <div className="container hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow">Assessoria de investimentos</p>
+              <p className="eyebrow">Assessoria personalizada de investimentos</p>
               <h1 id="hero-title">
-                Seus investimentos,
-                <br />
-                <em>com um plano.</em>
+                Invista com mais clareza, <em>estratégia e direção.</em>
               </h1>
               <p className="hero-intro">
-                Orientação para começar a investir ou revisar sua carteira com Letícia Cristina,
-                assessora da InvestSmart · XP.
+                Com Letícia Cristina, assessora da InvestSmart, vinculada à XP Investimentos, você entende quais alternativas combinam com seu perfil e seus objetivos.
               </p>
 
               <div id="contato" className="hero-form" tabIndex={-1}>
@@ -271,19 +317,24 @@ export default function App() {
         <section id="servicos" className="section section--base" aria-labelledby="solucao">
           <div className="container">
             <div className="service-heading" data-reveal>
-              <h2 id="solucao">Qual é o seu próximo objetivo?</h2>
-              <p>Escolha por onde quer começar.</p>
+              <h2 id="solucao">Em que momento você está?</h2>
+              <p>Escolha um objetivo para iniciar a conversa.</p>
             </div>
             <ul className="benefits" data-reveal>
-              {benefits.map(({ key, goal, title, text }) => {
+              {benefits.map(({ key, goal, title, text, action }) => {
                 const Icon = icons[key];
                 return (
                   <li key={key}>
-                    <a className="goal-card" href="#contato" onClick={() => setSelectedGoal(goal)}>
+                    <a className="goal-card" href="#contato" onClick={() => {
+                      setSelectedGoal(goal);
+                      track("objective_selected", "goal_card");
+                      document.getElementById("contato")?.focus({ preventScroll: true });
+                    }}>
                       <Icon className="goal-icon" size={23} aria-hidden="true" />
                       <div>
                         <h3>{title}</h3>
                         <p>{text}</p>
+                        <span className="goal-action">{action}</span>
                       </div>
                       <ArrowUpRight className="goal-arrow" size={18} aria-hidden="true" />
                     </a>
@@ -291,6 +342,34 @@ export default function App() {
                 );
               })}
             </ul>
+          </div>
+        </section>
+
+        <section className="section guidance" aria-labelledby="beneficios">
+          <div className="container guidance-grid">
+            <div data-reveal>
+              <p className="eyebrow">Uma estratégia para o seu momento</p>
+              <h2 id="beneficios">Mais clareza para decidir onde investir.</h2>
+              <p>Veja como a assessoria conecta seu perfil às alternativas da XP Investimentos.</p>
+            </div>
+            <ul data-reveal>
+              <li><strong>Entenda suas escolhas.</strong> Compare alternativas e seus riscos.</li>
+              <li><strong>Organize seus investimentos.</strong> Tenha seus objetivos e prazos como referência.</li>
+              <li><strong>Planeje a diversificação.</strong> Conheça possibilidades compatíveis com seu perfil.</li>
+            </ul>
+          </div>
+          <div className="container process" data-reveal>
+            <h2>Como funciona a assessoria</h2>
+            <ol className="steps">
+              {steps.map(({ title, description }) => (
+                <li key={title}>
+                  <h3>{title}</h3><p>{description}</p>
+                </li>
+              ))}
+            </ol>
+            <ContactLink className="button button--outline" position="process">
+              Quero entender minhas possibilidades
+            </ContactLink>
           </div>
         </section>
 
@@ -313,9 +392,10 @@ export default function App() {
               />
             </figure>
             <div className="about-copy" data-reveal>
-              <p className="eyebrow">Quem atende você</p>
-              <h2 id="assessora">Letícia Cristina</h2>
-              <p>Assessora de investimentos pela InvestSmart, vinculada à XP Investimentos.</p>
+              <p className="eyebrow">Quem vai acompanhar você</p>
+              <h2 id="assessora">Prazer, sou Letícia Cristina.</h2>
+              <p>Sou assessora de investimentos pela InvestSmart, vinculada à XP Investimentos.</p>
+              <p>Ajudo você a entender as alternativas de investimento e avaliar o que faz sentido para o seu perfil, de acordo com os seus planos.</p>
               <p className="about-location">
                 <MapPin size={17} aria-hidden="true" /> Volta Redonda (RJ) · Online em todo o Brasil
               </p>
@@ -331,29 +411,13 @@ export default function App() {
 
         <section className="section next-step" aria-labelledby="fechamento">
           <div className="container decision-grid">
-            <div className="conversation-panel closing-contact process" data-reveal>
+            <div className="conversation-panel closing-contact" data-reveal>
               <p className="eyebrow">Conversa inicial sem compromisso</p>
-              <h2 id="fechamento">
-                Seu próximo passo
-                <br />
-                começa aqui.
-              </h2>
-              <ol className="steps" aria-label="Como é a primeira conversa">
-                {steps.map(({ title }, index) => {
-                  const Icon = stepIcons[index];
-                  return (
-                    <li key={title}>
-                      <span className="step-icon">
-                        <Icon size={22} aria-hidden="true" />
-                      </span>
-                      <h3>{title}</h3>
-                    </li>
-                  );
-                })}
-              </ol>
+              <h2 id="fechamento">Seu próximo passo começa com uma conversa.</h2>
+              <p>Conte o que você quer alcançar e conheça as possibilidades para os seus investimentos.</p>
               <div className="contact-actions">
-                <ContactLink />
-                <WhatsAppLink position="contact_direct" className="text-link">
+                <ContactLink position="closing" />
+                <WhatsAppLink className="text-link">
                   <MessageCircle size={16} aria-hidden="true" /> Chamar no WhatsApp
                 </WhatsAppLink>
               </div>
@@ -362,7 +426,9 @@ export default function App() {
               <h2 id="perguntas">Dúvidas rápidas</h2>
               <div className="faq">
                 {questions.map(({ title, text }) => (
-                  <details key={title} name="faq">
+                  <details key={title} name="faq" onToggle={(event) => {
+                    if (event.currentTarget.open) track("faq_open", "faq");
+                  }}>
                     <summary>
                       {title}
                       <Plus size={18} aria-hidden="true" />

@@ -2,19 +2,22 @@ export const benefits = [
   {
     key: "compass",
     goal: "comecar",
-    title: "Começar a investir",
+    title: "Quero começar a investir",
+    action: "Começar minha jornada",
     text: "Dê o primeiro passo com orientação.",
   },
   {
     key: "layers",
     goal: "revisar",
-    title: "Rever a carteira",
+    title: "Já tenho investimentos",
+    action: "Conversar sobre minha carteira",
     text: "Entenda o que faz sentido manter ou rever.",
   },
   {
     key: "target",
-    goal: "planejar",
-    title: "Planejar um objetivo",
+    goal: "construir",
+    title: "Quero construir patrimônio",
+    action: "Planejar meu futuro",
     text: "Conecte suas escolhas ao que quer realizar.",
   },
 ] as const;
@@ -44,9 +47,10 @@ export const testimonials = [
 ];
 
 export const steps = [
-  { title: "Seu objetivo" },
-  { title: "Uma conversa" },
-  { title: "Próximos passos" },
+  { title: "Conhecemos seu momento", description: "Você conta seus objetivos e como investe hoje." },
+  { title: "Conversamos sobre as alternativas", description: "Você conhece possibilidades compatíveis com seu perfil." },
+  { title: "Você decide os próximos passos", description: "A assessoria explica as opções. A decisão de investir é sua." },
+  { title: "Acompanhamos sua jornada", description: "Você pode conversar com a assessora sobre mudanças nos seus planos." },
 ];
 
 export const questions = [

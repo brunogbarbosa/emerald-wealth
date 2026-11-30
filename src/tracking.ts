@@ -1,8 +1,16 @@
 import { cleanCampaign } from "../shared/lead";
 
 export type Consent = { analytics: boolean; marketing: boolean };
-type EventName = "form_submit_qualified" | "whatsapp_click" | "generate_lead";
-type EventDetails = { channel?: "whatsapp" | "webhook"; position?: string };
+type EventName =
+  | "cta_click"
+  | "objective_selected"
+  | "form_start"
+  | "form_validation_error"
+  | "form_completed"
+  | "whatsapp_click"
+  | "testimonial_open"
+  | "faq_open";
+type EventPosition = "header" | "mobile_bar" | "process" | "closing" | "goal_card" | "hero_form" | "contact_direct" | "form_whatsapp" | "testimonials" | "faq";
 type GoogleTag = (...args: unknown[]) => void;
 type Pixel = {
   (...args: unknown[]): void;
@@ -29,12 +37,13 @@ function validId(value: string | undefined, format: RegExp) {
 const gtm = validId(import.meta.env.VITE_GTM_ID, /^GTM-[A-Z0-9]+$/);
 const ga4 = validId(import.meta.env.VITE_GA4_ID, /^G-[A-Z0-9]+$/);
 const ads = validId(import.meta.env.VITE_GOOGLE_ADS_ID, /^AW-\d+$/);
-const adsLabel = validId(import.meta.env.VITE_GOOGLE_ADS_LEAD_LABEL, /^[A-Za-z0-9_-]+$/);
 const pixelId = validId(import.meta.env.VITE_META_PIXEL_ID, /^\d{5,22}$/);
 
+const privacyReviewed = import.meta.env.VITE_TRACKING_PRIVACY_REVIEWED === "true";
+
 export const consentCategories = {
-  analytics: Boolean(gtm || ga4),
-  marketing: Boolean(gtm || ads || pixelId),
+  analytics: privacyReviewed && Boolean(gtm || ga4),
+  marketing: privacyReviewed && Boolean(gtm || ads || pixelId),
 };
 export const hasTracking = consentCategories.analytics || consentCategories.marketing;
 export const denied = { analytics: false, marketing: false };
@@ -51,7 +60,6 @@ let gaPageSent = false;
 let adsConfigured = false;
 let pixelLoaded = false;
 const recentEvents = new Map<string, number>();
-const confirmedLeads = new Set<string>();
 
 export function readConsent(): Consent | null {
   try {
@@ -62,10 +70,6 @@ export function readConsent(): Consent | null {
   } catch {
     return null;
   }
-}
-
-export function getCampaign() {
-  return consent.analytics || consent.marketing ? campaign : {};
 }
 
 function rememberCampaign() {
@@ -263,20 +267,16 @@ export function saveConsent(choice: Consent) {
   activateConsent(choice);
 }
 
-export function track(event: EventName, details: EventDetails, dedupeKey: string, leadId?: string) {
+export function track(event: EventName, position: EventPosition) {
   if (!consent.analytics && !consent.marketing) return;
 
-  if (leadId) {
-    if (confirmedLeads.has(leadId)) return;
-    confirmedLeads.add(leadId);
-  } else {
-    const now = Date.now();
-    if (now - (recentEvents.get(dedupeKey) ?? 0) < 2000) return;
-    recentEvents.set(dedupeKey, now);
-  }
+  const key = event + ":" + position;
+  const now = Date.now();
+  if (now - (recentEvents.get(key) ?? 0) < 2000) return;
+  recentEvents.set(key, now);
 
-  const id = leadId ?? crypto.randomUUID();
-  const params = { ...details, ...campaign, event_id: id };
+  const id = crypto.randomUUID();
+  const params = { position, ...campaign, event_id: id };
   if (gtm) {
     window.dataLayer?.push({ event, ...params, ...consentFields() });
     return;
@@ -285,14 +285,7 @@ export function track(event: EventName, details: EventDetails, dedupeKey: string
   if (consent.analytics && ga4) {
     window.gtag?.("event", event, { ...params, page_location: pageLocation(), send_to: ga4 });
   }
-  if (!consent.marketing) return;
-  if (event === "whatsapp_click" && pixelId) {
-    window.fbq?.("trackCustom", "WhatsAppClick", details, { eventID: id });
-  }
-  if (event === "generate_lead") {
-    if (pixelId) window.fbq?.("track", "Lead", details, { eventID: id });
-    if (ads && adsLabel) {
-      window.gtag?.("event", "conversion", { send_to: ads + "/" + adsLabel, transaction_id: id });
-    }
+  if (consent.marketing && event === "whatsapp_click" && pixelId) {
+    window.fbq?.("trackCustom", "WhatsAppClick", { position }, { eventID: id });
   }
 }
