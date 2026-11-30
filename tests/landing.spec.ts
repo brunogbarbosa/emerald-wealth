@@ -83,16 +83,18 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   await expect
     .poll(() => proof.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
-  await expect(proof).toHaveAttribute("src", "/media/wa-2.webp");
+  await expect(proof).toHaveAttribute("src", "/media/wa-2-preview.webp");
   await page.getByRole("button", { name: "Ampliar mensagem original" }).click();
-  await expect(page.getByRole("dialog", { name: "Mensagem original" })).toBeVisible();
+  const message = page.getByRole("dialog", { name: "Mensagem original" });
+  await expect(message).toBeVisible();
+  await expect(message.getByRole("img")).toHaveAttribute("src", "/media/wa-2.webp");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "Mensagem original" })).not.toBeVisible();
   await page.getByRole("button", { name: "Próximo depoimento" }).click();
-  await expect(proof).toHaveAttribute("src", "/media/wa-1.webp");
+  await expect(proof).toHaveAttribute("src", "/media/wa-1-preview.webp");
   await expect(page.locator(".testimonial-copy blockquote")).toContainText("minha carteira");
   await page.getByRole("button", { name: "Depoimento anterior" }).click();
-  await expect(proof).toHaveAttribute("src", "/media/wa-2.webp");
+  await expect(proof).toHaveAttribute("src", "/media/wa-2-preview.webp");
   await page.locator(".goal-card").filter({ hasText: "Já tenho investimentos" }).click();
   await expect(page.getByLabel("Qual é seu principal objetivo?")).toHaveValue("revisar");
   await expect(page.locator("#lead-range")).toHaveValue("");

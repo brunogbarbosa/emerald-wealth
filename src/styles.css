@@ -468,6 +468,11 @@ body:has(.consent-panel) .mobile-contact { visibility: hidden; }
   .wordmark-copy strong { line-height: 1.15; }
 }
 
+@media (max-width: 359px) {
+  .field--name svg { display: none; }
+  .field--name input { padding-inline-start: 11px; }
+}
+
 @media (min-width: 680px) {
   .container { width: min(calc(100% - 72px), 1120px); }
   .hero-grid { max-width: 600px; }

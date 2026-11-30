@@ -44,12 +44,14 @@ await Promise.all([
       .webp({ quality: 80 })
       .toFile("dist/media/leticia-perfil-" + width + ".webp"),
   ),
-  ...[1, 2, 3].map((index) =>
-    sharp("src/assets/wa-" + index + ".png")
-      .resize(644)
-      .webp({ quality: 85 })
-      .toFile("dist/media/wa-" + index + ".webp"),
-  ),
+  ...[1, 2, 3].flatMap((index) => {
+    const image = sharp("src/assets/wa-" + index + ".png");
+    const path = "dist/media/wa-" + index;
+    return [
+      image.clone().resize(644).webp({ quality: 85 }).toFile(path + ".webp"),
+      image.clone().resize(360).webp({ quality: 78 }).toFile(path + "-preview.webp"),
+    ];
+  }),
   sharp(hero)
     .extract({ left: 246, top: 136, width: 440, height: 440 })
     .resize(96)

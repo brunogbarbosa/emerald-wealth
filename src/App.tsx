@@ -171,11 +171,13 @@ function MobileContact() {
 
 function ClientStories() {
   const [active, setActive] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const message = useRef<HTMLDialogElement>(null);
   const { quote, image, width, height, alt } = testimonials[active];
   const source = import.meta.env.DEV
     ? "/src/assets/" + image + ".png"
     : "/media/" + image + ".webp";
+  const thumbnail = import.meta.env.DEV ? source : "/media/" + image + "-preview.webp";
 
   return (
     <div className="testimonials" data-reveal>
@@ -211,12 +213,13 @@ function ClientStories() {
           aria-label="Ampliar mensagem original"
           onClick={() => {
             message.current?.showModal();
+            setExpanded(true);
             track("testimonial_open", "testimonials");
           }}
         >
           <img
             key={image}
-            src={source}
+            src={thumbnail}
             alt={alt}
             width={width}
             height={height}
@@ -226,7 +229,12 @@ function ClientStories() {
         </button>
         <figcaption>Mensagem original · Ampliar</figcaption>
       </figure>
-      <dialog className="message-dialog" ref={message} aria-labelledby="message-title">
+      <dialog
+        className="message-dialog"
+        ref={message}
+        aria-labelledby="message-title"
+        onClose={() => setExpanded(false)}
+      >
         <div className="message-dialog-header">
           <h2 id="message-title">Mensagem original</h2>
           <button
@@ -237,7 +245,7 @@ function ClientStories() {
             <X size={22} aria-hidden="true" />
           </button>
         </div>
-        <img src={source} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+        {expanded && <img src={source} alt={alt} width={width} height={height} decoding="async" />}
       </dialog>
     </div>
   );
