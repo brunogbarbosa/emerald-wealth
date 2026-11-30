@@ -49,16 +49,19 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   await page
     .locator("#contato")
     .screenshot({ path: "qa/" + info.project.name + "-contact.png", animations: "disabled" });
-  await page.locator("#solucao").scrollIntoViewIfNeeded();
+  await page
+    .locator("#servicos")
+    .evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + scrollY));
   if (["mobile", "webkit"].includes(info.project.name)) {
     await expect(page.locator(".mobile-contact")).toBeVisible();
   }
 
   const process = page.locator(".process");
-  await expect(process.locator("h2")).toHaveCSS("font-weight", "650");
-  await expect(process.locator("h3").first()).toHaveCSS("font-family", /Inter/);
+  await expect(process.getByRole("heading", { name: "Como é a primeira conversa" })).toBeVisible();
+  await expect(process.locator(".steps li")).toHaveCount(3);
   if (["desktop", "firefox"].includes(info.project.name)) {
-    await expect(process.locator("h2")).toHaveCSS("grid-column-start", "1");
+    const header = (await page.locator(".site-header").boundingBox())!;
+    expect(header.height).toBeLessThan(68);
   }
   if (!campaignMode && ["desktop", "mobile"].includes(info.project.name)) {
     await process.screenshot({ path: "qa/" + info.project.name + "-process.png" });
@@ -68,7 +71,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   await faq.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("Sim. O atendimento é online", { exact: false })).toBeVisible();
-  const evidence = page.getByText("Ver mensagem no WhatsApp").first();
+  const evidence = page.getByText("Ver mensagem original").first();
   await evidence.click();
   await expect
     .poll(() =>
@@ -85,6 +88,9 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     await expect
       .poll(() => about.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBeGreaterThan(0);
+    await expect
+      .poll(() => about.evaluate((image: HTMLImageElement) => image.currentSrc))
+      .toContain("leticia-perfil-");
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator(".mobile-contact")).not.toBeVisible();
     await page.screenshot({ path: "qa/" + info.project.name + "-full.png", fullPage: true });
@@ -234,7 +240,7 @@ test("direct tags abstain until consent and deduplicate each conversion", async 
     ]),
   );
 
-  await page.getByRole("link", { name: "Já quer conversar? Abra o WhatsApp" }).click();
+  await page.getByRole("link", { name: "Chamar no WhatsApp" }).click();
   const form = page.getByRole("form", { name: "Solicite uma conversa" });
   await form.getByLabel("Nome completo").fill("Dani");
   await form.getByLabel("Seu objetivo").selectOption("revisar");
@@ -283,4 +289,18 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
       await page.screenshot({ path: "qa/" + info.project.name + "-320.png", scale: "css" });
     }
   }
+});
+
+test("reveals sections on scroll and respects reduced motion", async ({ page }, info) => {
+  test.skip(campaignMode || directMode || info.project.name !== "desktop");
+
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const testimonials = page.locator(".testimonials");
+  await expect(testimonials).not.toHaveClass(/is-in-view/);
+  await testimonials.scrollIntoViewIfNeeded();
+  await expect(testimonials).toHaveClass(/is-in-view/);
+  await expect(testimonials).toHaveCSS("animation-name", "section-enter");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(testimonials).toHaveCSS("animation-name", "none");
 });

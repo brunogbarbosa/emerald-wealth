@@ -5,7 +5,7 @@ import { render } from "../dist-ssr/entry-server.js";
 await mkdir("dist/media", { recursive: true });
 
 const hero = "public/leticia-1.png";
-const about = "public/leticia-2.png";
+const profile = "public/leticia-2.png";
 const rgb = await sharp("src/assets/leticia-hero-original.png").removeAlpha().png().toBuffer();
 const { data: alpha, info: mask } = await sharp("src/assets/leticia-hero-alpha.png")
   .extractChannel(0)
@@ -43,10 +43,10 @@ await Promise.all([
     }),
   ),
   ...[480, 800].map((width) =>
-    sharp(about)
+    sharp(profile)
       .resize(width)
       .webp({ quality: 80 })
-      .toFile("dist/media/leticia-assessora-" + width + ".webp"),
+      .toFile("dist/media/leticia-perfil-" + width + ".webp"),
   ),
   ...[1, 2, 3].map((index) =>
     sharp("src/assets/wa-" + index + ".png")

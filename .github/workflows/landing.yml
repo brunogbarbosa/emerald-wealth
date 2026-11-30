@@ -81,6 +81,7 @@ jobs:
           curl -fsS "$SITE/" -o "$RUNNER_TEMP/landing.html"
           grep -Fq 'id="hero-title"' "$RUNNER_TEMP/landing.html"
           curl -fsSI "$SITE/media/leticia-hero-760.avif" | grep -iq '^content-type: image/avif'
+          curl -fsSI "$SITE/media/leticia-perfil-800.webp" | grep -iq '^content-type: image/webp'
           status=$(curl -sS -o "$RUNNER_TEMP/lead.json" -w '%{http_code}' "$SITE/api/lead")
           test "$status" = 405
           jq -e '.error == "method_not_allowed"' "$RUNNER_TEMP/lead.json"

@@ -1,35 +1,20 @@
 export const benefits = [
   {
     key: "compass",
-    title: "Um objetivo para cada parte da carteira",
-    text: "Organize o que precisa ficar disponível, o que tem prazo definido e o que pode continuar investido por mais tempo.",
+    title: "Começar a investir",
+    text: "Escolha o primeiro passo de acordo com seu objetivo.",
   },
   {
     key: "layers",
-    title: "Mais clareza sobre os riscos",
-    text: "Entenda onde há concentração e compare alternativas de renda fixa, renda variável e diversificação internacional conforme o seu perfil.",
+    title: "Rever a carteira",
+    text: "Entenda os prazos, a liquidez e os riscos dos seus investimentos.",
   },
   {
-    key: "conversation",
-    title: "Alguém com quem discutir decisões",
-    text: "Conte com acompanhamento para tirar dúvidas e rever suas escolhas quando seus planos ou prioridades mudarem.",
+    key: "target",
+    title: "Planejar um objetivo",
+    text: "Organize seus investimentos em torno do que você quer realizar.",
   },
 ] as const;
-
-export const concerns = [
-  {
-    title: "Você investe, mas a carteira cresceu sem um objetivo claro",
-    text: "Com o tempo, fica difícil saber para que serve cada aplicação e quanto você pode resgatar quando precisar.",
-  },
-  {
-    title: "Você tem dinheiro parado e adia o primeiro passo",
-    text: "Com tantas opções, decidir onde começar pode parecer mais difícil do que continuar esperando.",
-  },
-  {
-    title: "Seus planos mudaram e você quer revisar o que já tem",
-    text: "Comprar um imóvel, mudar de carreira ou planejar a aposentadoria pode mudar o prazo e o risco que fazem sentido para você.",
-  },
-];
 
 export const testimonials = [
   {
@@ -57,38 +42,38 @@ export const testimonials = [
 
 export const steps = [
   {
-    title: "Escolha sua prioridade",
-    text: "Informe seu nome e diga se quer começar, rever a carteira, planejar um objetivo ou diversificar.",
+    title: "Diga sua prioridade",
+    text: "Conte o que quer resolver.",
   },
   {
-    title: "Conte seu momento à Letícia",
-    text: "Na primeira conversa, vocês falam sobre seus planos, os prazos e como você investe hoje.",
+    title: "Converse com a Letícia",
+    text: "Fale sobre seus planos, prazos e dúvidas.",
   },
   {
-    title: "Entenda suas opções",
-    text: "Veja o que vale avaliar primeiro e decida se quer seguir com a assessoria.",
+    title: "Entenda o próximo passo",
+    text: "Veja o que vale avaliar para o seu perfil.",
   },
 ];
 
 export const questions = [
   {
     title: "A primeira conversa tem algum compromisso?",
-    text: "A conversa inicial serve para entender o seu momento e explicar como funciona a assessoria, sem compromisso. Se fizer sentido avançar, você pode esclarecer as condições de atendimento e a remuneração antes de decidir.",
+    text: "A conversa inicial é sem compromisso. Se quiser avançar, você pode esclarecer as condições e a remuneração antes de decidir.",
   },
   {
-    title: "Preciso abrir conta na XP ou transferir meus investimentos para conversar?",
-    text: "Você pode conversar e entender o atendimento antes de decidir sobre abertura de conta ou transferência. A assessoria é realizada pela InvestSmart, vinculada à XP Investimentos.",
+    title: "Preciso abrir conta na XP ou transferir meus investimentos?",
+    text: "Você pode conversar sobre a assessoria antes de decidir sobre conta ou transferência.",
   },
   {
     title: "Posso conversar mesmo se estiver começando a investir?",
-    text: "Sim. Você pode trazer dúvidas sobre os primeiros passos ou pedir ajuda para entender melhor os investimentos que já tem.",
+    text: "Sim. Você pode conversar sobre seus primeiros passos ou sobre o que já investe.",
   },
   {
     title: "O atendimento pode ser online?",
-    text: "Sim. O atendimento é online em todo o Brasil ou presencial em Volta Redonda (RJ), com horário combinado.",
+    text: "Sim. O atendimento é online em todo o Brasil ou presencial em Volta Redonda (RJ).",
   },
   {
     title: "Quem toma as decisões sobre os meus investimentos?",
-    text: "Você decide. A assessoria ajuda a entender as alternativas disponíveis pela XP, os riscos e a adequação ao seu perfil. Investimentos envolvem riscos e a rentabilidade pode variar.",
+    text: "Você decide. A assessoria explica as alternativas da XP e os riscos de cada uma.",
   },
 ];
