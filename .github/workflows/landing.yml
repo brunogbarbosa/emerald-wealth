@@ -1,9 +1,6 @@
 name: Validação da landing page
 
-on:
-  push:
-    branches: [main, rebuild/conversao]
-  pull_request:
+on: [push, pull_request]
 
 permissions:
   contents: read
