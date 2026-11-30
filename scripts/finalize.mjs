@@ -6,14 +6,22 @@ await mkdir("dist/media", { recursive: true });
 
 const hero = "public/leticia-1.png";
 const about = "public/leticia-2.png";
+const portrait = await sharp("src/assets/leticia-hero-original.png")
+  .removeAlpha()
+  .joinChannel("src/assets/leticia-hero-alpha.png")
+  .png()
+  .toBuffer();
+const heroCrop = { left: 0, top: 110, width: 1024, height: 1096 };
 
 await Promise.all([
-  ...[480, 760, 853].flatMap((width) => [
-    sharp(hero)
+  ...[480, 760, 1024].flatMap((width) => [
+    sharp(portrait)
+      .extract(heroCrop)
       .resize(width)
       .avif({ quality: 54 })
       .toFile("dist/media/leticia-hero-" + width + ".avif"),
-    sharp(hero)
+    sharp(portrait)
+      .extract(heroCrop)
       .resize(width)
       .webp({ quality: 81 })
       .toFile("dist/media/leticia-hero-" + width + ".webp"),

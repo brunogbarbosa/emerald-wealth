@@ -4,11 +4,14 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Compass,
+  Laptop,
   Layers3,
   MapPin,
   MessageCircle,
   Plus,
   ShieldCheck,
+  Target,
+  TrendingUp,
 } from "lucide-react";
 import { benefits, concerns, questions, steps, testimonials } from "./content";
 import { LeadForm, WhatsAppLink } from "./LeadForm";
@@ -82,32 +85,51 @@ export default function App() {
       <header className="site-header">
         <div className="container header-inner">
           <Wordmark />
-          <ContactLink className="button button--outline header-action" />
+          <nav className="header-nav" aria-label="Navegação principal">
+            <a className="header-home" href="#top">
+              Início
+            </a>
+            <a href="#sobre">Sobre</a>
+            <a href="#servicos">Assessoria</a>
+            <a href="#perguntas">Dúvidas</a>
+          </nav>
+          <a className="button button--outline header-action" href="#contato">
+            <MessageCircle size={21} aria-hidden="true" /> Agendar conversa
+          </a>
         </div>
       </header>
 
       <main id="conteudo" tabIndex={-1}>
         <section id="top" className="hero" aria-labelledby="hero-title">
-          <div className="hero-stage">
-            <div className="container hero-grid">
-              <div className="hero-copy">
-                <p className="eyebrow">Assessoria de investimentos</p>
-                <h1 id="hero-title">
-                  <span className="hero-title-main">
-                    <span>Seu</span>
-                    <span>patrimônio,</span>
-                  </span>
-                  <em>nossa prioridade.</em>
-                </h1>
-                <p className="hero-intro">
-                  Quer começar a investir ou rever sua carteira? Converse com Letícia Cristina sobre
-                  seus objetivos, prazos e o que vale avaliar agora.
-                </p>
-                <div className="hero-action">
-                  <ContactLink />
-                  <p>Conversa inicial sem compromisso</p>
-                </div>
+          <div className="container hero-grid">
+            <div className="hero-copy">
+              <p className="eyebrow">Conversa inicial sem compromisso</p>
+              <h1 id="hero-title">
+                <span>Agende uma conversa e</span> <span>receba uma orientação</span>{" "}
+                <em>personalizada.</em>
+              </h1>
+              <p className="hero-intro">
+                Preencha os dados abaixo e fale com uma assessora de investimentos.
+              </p>
+
+              <div id="contato" className="hero-form" tabIndex={-1}>
+                <LeadForm />
               </div>
+
+              <ul className="hero-benefits" aria-label="Como a assessoria pode ajudar">
+                <li>
+                  <TrendingUp aria-hidden="true" />
+                  <span>Planejamento personalizado</span>
+                </li>
+                <li>
+                  <ShieldCheck aria-hidden="true" />
+                  <span>Clareza sobre os riscos</span>
+                </li>
+                <li>
+                  <Target aria-hidden="true" />
+                  <span>Alinhado aos seus objetivos</span>
+                </li>
+              </ul>
             </div>
 
             <figure className="hero-portrait">
@@ -116,47 +138,55 @@ export default function App() {
                   <>
                     <source
                       type="image/avif"
-                      srcSet="/media/leticia-hero-480.avif 480w, /media/leticia-hero-760.avif 760w, /media/leticia-hero-853.avif 853w"
-                      sizes="(min-width: 900px) 44vw, 100vw"
+                      srcSet="/media/leticia-hero-480.avif 480w, /media/leticia-hero-760.avif 760w, /media/leticia-hero-1024.avif 1024w"
+                      sizes="(min-width: 1400px) 655px, (min-width: 900px) 48vw, 100vw"
                     />
                     <source
                       type="image/webp"
-                      srcSet="/media/leticia-hero-480.webp 480w, /media/leticia-hero-760.webp 760w, /media/leticia-hero-853.webp 853w"
-                      sizes="(min-width: 900px) 44vw, 100vw"
+                      srcSet="/media/leticia-hero-480.webp 480w, /media/leticia-hero-760.webp 760w, /media/leticia-hero-1024.webp 1024w"
+                      sizes="(min-width: 1400px) 655px, (min-width: 900px) 48vw, 100vw"
                     />
                   </>
                 )}
                 <img
-                  src="/leticia-1.png"
-                  alt="Letícia Cristina, assessora de investimentos, em seu retrato profissional"
-                  width="853"
-                  height="1280"
+                  src={
+                    import.meta.env.DEV
+                      ? "/src/assets/leticia-hero-original.png"
+                      : "/media/leticia-hero-760.webp"
+                  }
+                  alt="Letícia Cristina, assessora de investimentos"
+                  width="1024"
+                  height="1096"
                   fetchPriority="high"
                 />
               </picture>
-              <figcaption>Volta Redonda / RJ · Atendimento online</figcaption>
             </figure>
           </div>
+
           <div className="hero-credentials">
             <ul className="container">
               <li>
-                <BadgeCheck size={19} aria-hidden="true" /> Certificação ANCORD
+                <BadgeCheck aria-hidden="true" />
+                <span>
+                  <span className="credential-detail">Certificação </span>ANCORD
+                </span>
               </li>
               <li>
-                <ShieldCheck size={19} aria-hidden="true" /> Registro na CVM
+                <ShieldCheck aria-hidden="true" />
+                <span>
+                  <span className="credential-detail">Registro na </span>CVM
+                </span>
               </li>
               <li>
-                <MapPin size={19} aria-hidden="true" /> Online e em Volta Redonda, RJ
+                <Laptop aria-hidden="true" /> Atendimento online
               </li>
             </ul>
           </div>
         </section>
 
         <section
-          id="contato"
           className="section section--deep contact lead-section"
           aria-labelledby="contato-titulo"
-          tabIndex={-1}
         >
           <div className="container contact-grid">
             <div className="contact-copy">
@@ -167,7 +197,7 @@ export default function App() {
               <p>Escolha o que você quer resolver. Assim, a conversa começa pela sua prioridade.</p>
             </div>
             <div className="contact-form">
-              <LeadForm />
+              <ContactLink />
               <WhatsAppLink position="contact_direct" className="text-link">
                 <MessageCircle size={18} aria-hidden="true" /> Já quer conversar? Abra o WhatsApp{" "}
                 <ArrowUpRight size={15} aria-hidden="true" />

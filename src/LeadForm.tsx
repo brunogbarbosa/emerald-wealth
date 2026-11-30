@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, MouseEvent, ReactNode } from "react";
-import { ArrowUpRight, Check, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, MessageCircle, User } from "lucide-react";
 import { brazilianPhone, goals, isGoal, validName, whatsappLink } from "../shared/lead";
 import { getCampaign, track } from "./tracking";
 
@@ -47,6 +47,7 @@ export function LeadForm() {
   const requestId = useRef("");
   const requestInFlight = useRef(false);
   const confirmation = useRef<HTMLHeadingElement>(null);
+  const [draft, setDraft] = useState({ name: "", phone: "", goal: "" });
 
   useEffect(() => {
     if (state === "handoff" || state === "received") confirmation.current?.focus();
@@ -63,7 +64,8 @@ export function LeadForm() {
       .replace(/\s+/g, " ");
     const goal = values.get("goal");
     const nickname = String(values.get("nickname") ?? "");
-    const phone = brazilianPhone(String(values.get("phone") ?? ""));
+    const phoneValue = String(values.get("phone") ?? "");
+    const phone = brazilianPhone(phoneValue);
     const nameInput = form.elements.namedItem("name") as HTMLInputElement;
 
     if (!validName(name)) {
@@ -72,7 +74,15 @@ export function LeadForm() {
       return;
     }
     if (!isGoal(goal) || nickname) return;
-    const link = whatsappLink(name, goal);
+    if (!phone) {
+      const phoneInput = form.elements.namedItem("phone") as HTMLInputElement;
+      phoneInput.setCustomValidity("Informe um celular brasileiro com DDD, como (24) 98888-8888.");
+      phoneInput.reportValidity();
+      return;
+    }
+
+    setDraft({ name, phone: phoneValue, goal });
+    const link = whatsappLink(name, goal, phone);
     setHandoffUrl(link);
 
     if (!webhookMode) {
@@ -80,13 +90,6 @@ export function LeadForm() {
       trackWhatsApp("form_whatsapp");
       window.open(link, "_blank", "noopener,noreferrer");
       setState("handoff");
-      return;
-    }
-
-    if (!phone) {
-      const phoneInput = form.elements.namedItem("phone") as HTMLInputElement;
-      phoneInput.setCustomValidity("Informe um celular brasileiro com DDD, como (24) 98888-8888.");
-      phoneInput.reportValidity();
       return;
     }
 
@@ -161,47 +164,58 @@ export function LeadForm() {
       onInput={handleInput}
       aria-busy={state === "pending"}
     >
-      <h3 id="lead-title">Solicite uma conversa</h3>
+      <h3 id="lead-title" className="visually-hidden">
+        Solicite uma conversa
+      </h3>
       <fieldset disabled={state === "pending"}>
-        <div className="field">
-          <label htmlFor="lead-name">Seu primeiro nome</label>
+        <div className="field field--icon">
+          <label className="visually-hidden" htmlFor="lead-name">
+            Nome completo
+          </label>
+          <User size={21} aria-hidden="true" />
           <input
             id="lead-name"
             name="name"
-            autoComplete="given-name"
-            placeholder="Como podemos chamar você?"
+            autoComplete="name"
+            placeholder="Nome completo"
+            defaultValue={draft.name}
             required
             minLength={2}
             maxLength={60}
           />
         </div>
-        <div className="field">
-          <label htmlFor="lead-goal">O que você quer resolver?</label>
-          <select id="lead-goal" name="goal" defaultValue="" required>
-            <option value="" disabled>
-              Selecione sua prioridade
-            </option>
-            {Object.entries(goals).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+        <div className="field field--icon">
+          <label className="visually-hidden" htmlFor="lead-phone">
+            WhatsApp
+          </label>
+          <MessageCircle size={21} aria-hidden="true" />
+          <input
+            id="lead-phone"
+            name="phone"
+            autoComplete="tel-national"
+            type="tel"
+            placeholder="WhatsApp"
+            defaultValue={draft.phone}
+            required
+            maxLength={22}
+          />
         </div>
-        {webhookMode && (
-          <div className="field">
-            <label htmlFor="lead-phone">Seu WhatsApp com DDD</label>
-            <input
-              id="lead-phone"
-              name="phone"
-              autoComplete="tel-national"
-              type="tel"
-              placeholder="(24) 98888-8888"
-              required
-              maxLength={22}
-            />
+        <div className="field">
+          <label htmlFor="lead-goal">Seu objetivo</label>
+          <div className="field-select">
+            <select id="lead-goal" name="goal" defaultValue={draft.goal} required>
+              <option value="" disabled>
+                Selecione seu objetivo
+              </option>
+              {Object.entries(goals).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={20} aria-hidden="true" />
           </div>
-        )}
+        </div>
         <div className="honeypot" aria-hidden="true">
           <label htmlFor="lead-nickname">Apelido</label>
           <input id="lead-nickname" name="nickname" tabIndex={-1} autoComplete="off" />
@@ -216,12 +230,8 @@ export function LeadForm() {
           </p>
         )}
         <button type="submit" className="button button--dark">
-          {state === "pending" ? "Enviando…" : webhookMode ? "Pedir contato" : "Ir ao WhatsApp"}
-          {webhookMode ? (
-            <ArrowUpRight size={18} aria-hidden="true" />
-          ) : (
-            <MessageCircle size={19} aria-hidden="true" />
-          )}
+          {state === "pending" ? "Enviando…" : "Agendar conversa"}
+          <ArrowUpRight size={20} aria-hidden="true" />
         </button>
       </fieldset>
       <p className="form-privacy">

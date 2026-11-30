@@ -1,10 +1,10 @@
 # Letícia Cristina · Assessoria de investimentos
 
-Landing page Vite/React pré-renderizada no build e publicada na Vercel. O repositório já contém os retratos e as mensagens originais usados na página. O build gera os formatos e tamanhos de imagem servidos aos navegadores.
+Landing page Vite/React pré-renderizada no build e publicada na Vercel. O repositório já contém os retratos e as mensagens originais usados na página. O build aplica a máscara alfa ao retrato original e gera os formatos e tamanhos de imagem servidos aos navegadores. A máscara precisa ter as mesmas dimensões da foto em src/assets.
 
 ## Recebimento dos contatos
 
-O formulário fica logo abaixo do hero e recebe os cliques dos botões de agendamento. Por padrão, ele prepara uma mensagem e abre o WhatsApp da Letícia. O visitante revisa e envia a mensagem no aplicativo. A página mede cliques e formulários preenchidos quando há consentimento, e reserva o evento de lead confirmado para o aceite do destino.
+O formulário fica no hero e recebe nome completo, WhatsApp e objetivo. Por padrão, ele prepara uma mensagem com os dados preenchidos e abre o WhatsApp da Letícia. O visitante revisa e envia a mensagem no aplicativo. A página mede cliques e formulários preenchidos quando há consentimento, e reserva o evento de lead confirmado para o aceite do destino.
 
 Para receber os pedidos em um CRM ou automação já existente, configure estas variáveis na Vercel e refaça o deploy.
 

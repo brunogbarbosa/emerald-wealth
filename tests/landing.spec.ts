@@ -17,7 +17,9 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   expect(await response.text()).toContain('id="hero-title"');
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.locator("main > section").nth(1)).toHaveAttribute("id", "contato");
+  const heroForm = page.locator("#top").getByRole("form", { name: "Solicite uma conversa" });
+  await expect(heroForm).toHaveCount(1);
+  await expect(page.locator("main form")).toHaveCount(1);
   if (campaignMode || directMode) await page.getByRole("button", { name: "Só essenciais" }).click();
 
   const hero = page.locator(".hero-portrait img");
@@ -38,7 +40,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     .first()
     .click();
   await expect(page).toHaveURL(/#contato$/);
-  await expect(page.getByLabel("Seu primeiro nome")).toBeVisible();
+  await expect(page.getByLabel("Nome completo")).toBeVisible();
   await expect(page.getByRole("form", { name: "Solicite uma conversa" })).toBeInViewport();
   await expect(page.locator(".mobile-contact")).not.toBeVisible();
   await page
@@ -86,7 +88,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   }
   await page.locator(".closing-contact").getByRole("link", { name: "Agendar conversa" }).click();
   await expect(page).toHaveURL(/#contato$/);
-  await expect(page.getByLabel("Seu primeiro nome")).toBeInViewport();
+  await expect(page.getByLabel("Nome completo")).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
@@ -102,17 +104,23 @@ test("default handoff validates input and prepares an editable WhatsApp message"
   });
   await page.goto("/?utm_source=meta&utm_campaign=revisao");
   const form = page.getByRole("form", { name: "Solicite uma conversa" });
-  await form.getByRole("button", { name: "Ir ao WhatsApp" }).click();
+  await form.getByRole("button", { name: "Agendar conversa" }).click();
   await expect(page.locator("#lead-name:invalid")).toHaveCount(1);
-  await form.getByLabel("Seu primeiro nome").fill("Dani");
-  await form.getByLabel("O que você quer resolver?").selectOption("revisar");
-  await form.getByRole("button", { name: "Ir ao WhatsApp" }).click();
+  await form.getByLabel("Nome completo").fill("Dani");
+  await form.getByLabel("Seu objetivo").selectOption("revisar");
+  await form.getByLabel("WhatsApp", { exact: true }).fill("123");
+  await form.getByRole("button", { name: "Agendar conversa" }).click();
+  await expect(page.locator("#lead-phone:invalid")).toHaveCount(1);
+
+  await form.getByLabel("WhatsApp", { exact: true }).fill("(24) 98888-8888");
+  await form.getByRole("button", { name: "Agendar conversa" }).click();
   await expect(page.getByRole("heading", { name: "Sua mensagem está pronta." })).toBeFocused();
   await expect.poll(() => requests.length).toBe(1);
   const link = new URL(requests[0]);
   expect(link.pathname).toBe("/5524988116465");
   expect(link.searchParams.get("text")).toContain("Dani");
   expect(link.searchParams.get("text")).toContain("revisar minha carteira");
+  expect(link.searchParams.get("text")).toContain("+5524988888888");
   await expect(page.getByRole("link", { name: "Abrir WhatsApp", exact: true })).toHaveAttribute(
     "href",
     requests[0],
@@ -151,15 +159,15 @@ test("consent blocks vendors and qualified webhook delivery produces one lead ev
   await expect.poll(() => vendorsLoaded).toBe(1);
 
   const form = page.getByRole("form", { name: "Solicite uma conversa" });
-  await form.getByLabel("Seu primeiro nome").fill("Dani");
-  await form.getByLabel("O que você quer resolver?").selectOption("planejar");
-  await form.getByLabel("Seu WhatsApp com DDD").fill("123");
-  await form.getByRole("button", { name: "Pedir contato" }).click();
+  await form.getByLabel("Nome completo").fill("Dani");
+  await form.getByLabel("Seu objetivo").selectOption("planejar");
+  await form.getByLabel("WhatsApp", { exact: true }).fill("123");
+  await form.getByRole("button", { name: "Agendar conversa" }).click();
   await expect(page.locator("#lead-phone:invalid")).toHaveCount(1);
-  await form.getByLabel("Seu WhatsApp com DDD").fill("(24) 98888-8888");
-  await form.getByRole("button", { name: "Pedir contato" }).click();
+  await form.getByLabel("WhatsApp", { exact: true }).fill("(24) 98888-8888");
+  await form.getByRole("button", { name: "Agendar conversa" }).click();
   await expect(page.getByRole("alert")).toContainText("Não foi possível confirmar");
-  await form.getByRole("button", { name: "Pedir contato" }).click();
+  await form.getByRole("button", { name: "Agendar conversa" }).click();
   await expect(page.getByRole("heading", { name: "Obrigada pelo contato!" })).toBeFocused();
 
   expect(received).toHaveLength(2);
@@ -225,10 +233,10 @@ test("direct tags abstain until consent and deduplicate each conversion", async 
 
   await page.getByRole("link", { name: "Já quer conversar? Abra o WhatsApp" }).click();
   const form = page.getByRole("form", { name: "Solicite uma conversa" });
-  await form.getByLabel("Seu primeiro nome").fill("Dani");
-  await form.getByLabel("O que você quer resolver?").selectOption("revisar");
-  await form.getByLabel("Seu WhatsApp com DDD").fill("(24) 98888-8888");
-  await form.getByRole("button", { name: "Pedir contato" }).click();
+  await form.getByLabel("Nome completo").fill("Dani");
+  await form.getByLabel("Seu objetivo").selectOption("revisar");
+  await form.getByLabel("WhatsApp", { exact: true }).fill("(24) 98888-8888");
+  await form.getByRole("button", { name: "Agendar conversa" }).click();
   await expect(page.getByRole("heading", { name: "Obrigada pelo contato!" })).toBeVisible();
 
   const queues = await page.evaluate(() => ({
@@ -246,9 +254,7 @@ test("direct tags abstain until consent and deduplicate each conversion", async 
   expect(JSON.stringify(queues)).not.toMatch(/Dani|988888888/);
 });
 
-test("preserves the original typography and fits the mobile opening at narrow widths", async ({
-  page,
-}, info) => {
+test("shows the form before the portrait at narrow mobile widths", async ({ page }, info) => {
   test.skip(campaignMode || directMode || !["mobile", "webkit"].includes(info.project.name));
 
   await page.goto("/");
@@ -256,24 +262,15 @@ test("preserves the original typography and fits the mobile opening at narrow wi
     await document.fonts.ready;
   });
   const heading = page.locator("#hero-title");
-  const longWord = page.locator(".hero-title-main span").last();
-  const cta = page.locator(".hero-action .button");
+  const cta = page.getByRole("form").getByRole("button", { name: "Agendar conversa" });
   const portrait = page.locator(".hero-portrait");
-
-  await expect(heading).toHaveCSS("font-family", /Syne/);
-  await expect(longWord).toHaveText("patrimônio,");
+  await expect(heading).toHaveCSS("font-family", /Inter/);
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 568 });
-    const titleBox = await longWord.evaluate((line) => {
-      const word = document.createRange();
-      word.selectNodeContents(line);
-      const { left, right } = word.getBoundingClientRect();
-      return { left, right };
-    });
-    expect(titleBox.left).toBeGreaterThanOrEqual(0);
-    expect(titleBox.right).toBeLessThanOrEqual(width - 12);
     await expect(cta).toBeInViewport({ ratio: 1 });
-    await expect(portrait).toBeInViewport({ ratio: 0.35 });
+    const button = (await cta.boundingBox())!;
+    const photo = (await portrait.boundingBox())!;
+    expect(photo.y).toBeGreaterThan(button.y + button.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     if (width === 320) {
       await page.screenshot({ path: "qa/" + info.project.name + "-320.png", scale: "css" });

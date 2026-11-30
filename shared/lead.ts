@@ -45,7 +45,7 @@ export function cleanCampaign(read: (key: (typeof campaignKeys)[number]) => unkn
   return Object.fromEntries(entries) as Record<string, string>;
 }
 
-export function whatsappLink(name?: string, goal?: Goal) {
+export function whatsappLink(name?: string, goal?: Goal, phone?: string) {
   const message =
     name && goal
       ? "Olá, Letícia! Meu nome é " +
@@ -54,5 +54,6 @@ export function whatsappLink(name?: string, goal?: Goal) {
         goals[goal].toLocaleLowerCase("pt-BR") +
         "."
       : "Olá, Letícia! Gostaria de conversar sobre assessoria de investimentos.";
-  return WHATSAPP_URL + "?" + new URLSearchParams({ text: message });
+  const callback = phone ? " Meu WhatsApp para retorno é " + phone + "." : "";
+  return WHATSAPP_URL + "?" + new URLSearchParams({ text: message + callback });
 }
