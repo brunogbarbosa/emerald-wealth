@@ -47,10 +47,22 @@ export const testimonials = [
 ];
 
 export const steps = [
-  { title: "Conhecemos seu momento", description: "Você conta seus objetivos e como investe hoje." },
-  { title: "Conversamos sobre as alternativas", description: "Você conhece possibilidades compatíveis com seu perfil." },
-  { title: "Você decide os próximos passos", description: "A assessoria explica as opções. A decisão de investir é sua." },
-  { title: "Acompanhamos sua jornada", description: "Você pode conversar com a assessora sobre mudanças nos seus planos." },
+  {
+    title: "Conhecemos seu momento",
+    description: "Você conta seus objetivos e como investe hoje.",
+  },
+  {
+    title: "Conversamos sobre as alternativas",
+    description: "Você conhece possibilidades compatíveis com seu perfil.",
+  },
+  {
+    title: "Você decide os próximos passos",
+    description: "A assessoria explica as opções. A decisão de investir é sua.",
+  },
+  {
+    title: "Acompanhamos sua jornada",
+    description: "Você pode conversar com a assessora sobre mudanças nos seus planos.",
+  },
 ];
 
 export const questions = [

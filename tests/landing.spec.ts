@@ -17,7 +17,9 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   expect(await response.text()).toContain('id="hero-title"');
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  const heroForm = page.locator("#top").getByRole("form", { name: "Vamos conversar sobre seus investimentos?" });
+  const heroForm = page
+    .locator("#top")
+    .getByRole("form", { name: "Vamos conversar sobre seus investimentos?" });
   await expect(heroForm).toHaveCount(1);
   await expect(page.locator("main form")).toHaveCount(1);
   if (campaignMode || directMode) await page.getByRole("button", { name: "Só essenciais" }).click();
@@ -48,7 +50,9 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   }
   await expect(page).toHaveURL(/#contato$/);
   await expect(page.getByLabel("Seu nome")).toBeVisible();
-  await expect(page.getByRole("form", { name: "Vamos conversar sobre seus investimentos?" })).toBeInViewport();
+  await expect(
+    page.getByRole("form", { name: "Vamos conversar sobre seus investimentos?" }),
+  ).toBeInViewport();
   await expect(page.locator(".mobile-contact")).not.toBeVisible();
   await page
     .locator("#contato")
@@ -112,13 +116,19 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
       .locator(".decision-grid")
       .screenshot({ path: "qa/" + info.project.name + "-decision.png" });
   }
-  await page.locator(".closing-contact").getByRole("link", { name: "Quero conversar com uma assessora" }).click();
+  await page
+    .locator(".closing-contact")
+    .getByRole("link", { name: "Quero conversar com uma assessora" })
+    .click();
   await expect(page).toHaveURL(/#contato$/);
   await expect(page.getByLabel("Seu nome")).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
-test("checks required fields and hands off qualified details without sending a message", async ({ page, context }) => {
+test("checks required fields and hands off qualified details without sending a message", async ({
+  page,
+  context,
+}) => {
   test.skip(campaignMode || directMode);
 
   const handoffs: string[] = [];
@@ -128,7 +138,8 @@ test("checks required fields and hands off qualified details without sending a m
   });
   const sameOriginPosts: string[] = [];
   page.on("request", (request) => {
-    if (request.method() === "POST" && request.url().includes("127.0.0.1")) sameOriginPosts.push(request.url());
+    if (request.method() === "POST" && request.url().includes("127.0.0.1"))
+      sameOriginPosts.push(request.url());
   });
 
   await page.goto("/?utm_source=meta");
@@ -154,17 +165,24 @@ test("checks required fields and hands off qualified details without sending a m
   expect(link.searchParams.get("text")).toContain("Meu objetivo: Quero revisar minha carteira");
   expect(link.searchParams.get("text")).toContain("prefiro informar durante nossa conversa");
   expect(sameOriginPosts).toEqual([]);
-  const stored = await page.evaluate(() => JSON.stringify({ localStorage, sessionStorage, url: location.href }));
+  const stored = await page.evaluate(() =>
+    JSON.stringify({ localStorage, sessionStorage, url: location.href }),
+  );
   expect(stored).not.toMatch(/Ana|prefer_not_to_say|revisar/);
   await page.getByRole("button", { name: "Editar meus dados" }).click();
   await expect(form.getByLabel("Seu nome")).toHaveValue("Ana Júlia");
   await expect(form.locator("#lead-range")).toHaveValue("prefer_not_to_say");
   await page.getByRole("link", { name: "Chamar no WhatsApp" }).click();
   await expect.poll(() => handoffs.length).toBe(2);
-  expect(new URL(handoffs[1]).searchParams.get("text")).not.toMatch(/Ana Júlia|Valor para investimento/);
+  expect(new URL(handoffs[1]).searchParams.get("text")).not.toMatch(
+    /Ana Júlia|Valor para investimento/,
+  );
 });
 
-test("consent gates analytics and events contain only generic interactions", async ({ context, page }) => {
+test("consent gates analytics and events contain only generic interactions", async ({
+  context,
+  page,
+}) => {
   test.skip(!campaignMode);
   let scriptRequests = 0;
   await context.route(vendors, (route) => {
@@ -180,6 +198,10 @@ test("consent gates analytics and events contain only generic interactions", asy
   await page.getByRole("button", { name: "Salvar preferências" }).click();
   await expect.poll(() => scriptRequests).toBe(1);
   await page.getByRole("link", { name: "Quero entender minhas possibilidades" }).click();
+  await page
+    .getByRole("form")
+    .getByRole("button", { name: "Quero conversar com uma assessora" })
+    .click();
   await page.getByLabel("Seu nome").fill("Ana Júlia");
   await page.locator("#lead-goal").selectOption("revisar");
   await page.locator("#lead-range").selectOption("300k_under_500k");
@@ -187,9 +209,21 @@ test("consent gates analytics and events contain only generic interactions", asy
   await page.getByRole("button", { name: "Ampliar mensagem original" }).click();
   await page.keyboard.press("Escape");
   await page.getByText("O atendimento é online?", { exact: true }).click();
-  await expect.poll(() => page.evaluate(() => JSON.stringify(window.dataLayer))).toContain("faq_open");
+  await expect
+    .poll(() => page.evaluate(() => JSON.stringify(window.dataLayer)))
+    .toContain("faq_open");
   const events = await page.evaluate(() => JSON.stringify(window.dataLayer));
-  for (const name of ["lp_page_view", "cta_click", "form_start", "objective_selected", "form_completed", "whatsapp_click", "testimonial_open", "faq_open"])
+  for (const name of [
+    "lp_page_view",
+    "cta_click",
+    "form_start",
+    "objective_selected",
+    "form_completed",
+    "form_validation_error",
+    "whatsapp_click",
+    "testimonial_open",
+    "faq_open",
+  ])
     expect(events).toContain(name);
   expect(events).toContain("carteira");
   expect(events).not.toMatch(/Ana|300k|revisar|wa\.me|generate_lead|lead_created/);
@@ -197,7 +231,9 @@ test("consent gates analytics and events contain only generic interactions", asy
 
 test("direct tags measure intent without a lead conversion", async ({ page, context }) => {
   test.skip(!directMode);
-  await context.route(vendors, (route) => route.fulfill({ body: "", contentType: "text/javascript" }));
+  await context.route(vendors, (route) =>
+    route.fulfill({ body: "", contentType: "text/javascript" }),
+  );
   await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp de teste" }));
   await page.goto("/");
   expect(await page.evaluate(() => window.dataLayer)).toBeUndefined();
@@ -214,7 +250,9 @@ test("direct tags measure intent without a lead conversion", async ({ page, cont
   expect(queues.google.filter((entry) => entry[1] === "whatsapp_click")).toHaveLength(1);
   expect(queues.google.filter((entry) => entry[1] === "form_completed")).toHaveLength(1);
   expect(queues.meta.filter((entry) => entry[1] === "WhatsAppClick")).toHaveLength(1);
-  expect(JSON.stringify(queues)).not.toMatch(/generate_lead|conversion|"Lead"|Ana|not_defined|wa\.me/);
+  expect(JSON.stringify(queues)).not.toMatch(
+    /generate_lead|conversion|"Lead"|Ana|not_defined|wa\.me/,
+  );
 });
 
 test("shows the form before the portrait at narrow mobile widths", async ({ page }, info) => {
@@ -225,10 +263,13 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
     await document.fonts.ready;
   });
   const heading = page.locator("#hero-title");
-  const cta = page.getByRole("form").getByRole("button", { name: "Quero conversar com uma assessora" });
+  const cta = page
+    .getByRole("form")
+    .getByRole("button", { name: "Quero conversar com uma assessora" });
   const portrait = page.locator(".hero-portrait");
   await expect(heading).toHaveCSS("font-family", /Inter/);
-  await expect(page.locator(".header-action")).not.toBeVisible();
+  const quickContact = page.locator(".header-action");
+  await expect(quickContact).toBeVisible();
   await expect(portrait.locator("img")).toHaveCSS("object-fit", "contain");
   const proportions = await portrait.locator("img").evaluate((image: HTMLImageElement) => ({
     width: image.naturalWidth,
@@ -240,7 +281,8 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
     .toContain("leticia-retrato-");
   for (const width of [320, 360, 375, 390, 430, 768]) {
     await page.setViewportSize({ width, height: 568 });
-    await expect(cta).toBeInViewport({ ratio: 0.5 });
+    await expect(quickContact).toBeInViewport();
+    await expect(heading).toBeInViewport();
     const button = (await cta.boundingBox())!;
     const photo = (await portrait.boundingBox())!;
     expect(photo.y).toBeGreaterThan(button.y + button.height);

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { ArrowUpRight, Check, ChevronDown, User } from "lucide-react";
-import { goals, investmentRanges, isGoal, isInvestmentRange, validName, whatsappLink } from "../shared/lead";
+import {
+  goals,
+  investmentRanges,
+  isGoal,
+  isInvestmentRange,
+  validName,
+  whatsappLink,
+} from "../shared/lead";
 import { track } from "./tracking";
 
 export const contactLabel = "Quero conversar com uma assessora";
@@ -68,7 +75,9 @@ export function LeadForm({
       return;
     }
     if (!isInvestmentRange(range)) {
-      rangeInput.current?.setCustomValidity("Selecione uma faixa ou escolha informar durante a conversa.");
+      rangeInput.current?.setCustomValidity(
+        "Selecione uma faixa ou escolha informar durante a conversa.",
+      );
       rangeInput.current?.reportValidity();
       return;
     }
@@ -89,7 +98,9 @@ export function LeadForm({
   return messageReady ? (
     <div className="lead-card confirmation" aria-live="polite">
       <Check className="confirmation-icon" size={27} aria-hidden="true" />
-      <h2 tabIndex={-1} ref={confirmation}>Sua mensagem está pronta.</h2>
+      <h2 tabIndex={-1} ref={confirmation}>
+        Sua mensagem está pronta.
+      </h2>
       <p>Revise a mensagem no WhatsApp e toque em enviar para iniciar a conversa.</p>
       <button className="button button--dark" type="button" onClick={openWhatsApp}>
         Abrir WhatsApp <ArrowUpRight size={18} aria-hidden="true" />
@@ -153,9 +164,13 @@ export function LeadForm({
               }}
               required
             >
-              <option value="" disabled>Selecione seu objetivo</option>
+              <option value="" disabled>
+                Selecione seu objetivo
+              </option>
               {Object.entries(goals).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
             <ChevronDown size={18} aria-hidden="true" />
@@ -164,23 +179,39 @@ export function LeadForm({
         <div className="field">
           <label htmlFor="lead-range">Quanto você tem ou pretende investir?</label>
           <div className="field-select">
-            <select ref={rangeInput} id="lead-range" defaultValue={draft.range} aria-describedby="range-help" required>
-              <option value="" disabled>Selecione uma faixa de valor</option>
+            <select
+              ref={rangeInput}
+              id="lead-range"
+              defaultValue={draft.range}
+              aria-describedby="range-help"
+              required
+            >
+              <option value="" disabled>
+                Selecione uma faixa de valor
+              </option>
               {Object.entries(investmentRanges).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
             <ChevronDown size={18} aria-hidden="true" />
           </div>
         </div>
       </div>
-      <p className="range-help" id="range-help">Considere só o dinheiro para investir nos próximos meses. Você pode informar na conversa.</p>
+      <p className="range-help" id="range-help">
+        Considere só o dinheiro para investir nos próximos meses. Você pode informar na conversa.
+      </p>
       <button type="submit" className="button button--dark">
         {contactLabel} <ArrowUpRight size={18} aria-hidden="true" />
       </button>
       <p className="form-privacy">
-        Sem compromisso. Os dados preparam uma mensagem no WhatsApp para você revisar antes de enviar.{" "}
-        <a href="#privacidade" onClick={() => document.getElementById("privacidade")?.setAttribute("open", "")}>
+        Sem compromisso. Os dados preparam uma mensagem no WhatsApp para você revisar antes de
+        enviar.{" "}
+        <a
+          href="#privacidade"
+          onClick={() => document.getElementById("privacidade")?.setAttribute("open", "")}
+        >
           Privacidade
         </a>
       </p>

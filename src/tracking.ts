@@ -10,7 +10,17 @@ type EventName =
   | "whatsapp_click"
   | "testimonial_open"
   | "faq_open";
-type EventPosition = "header" | "mobile_bar" | "process" | "closing" | "goal_card" | "hero_form" | "contact_direct" | "form_whatsapp" | "testimonials" | "faq";
+type EventPosition =
+  | "header"
+  | "mobile_bar"
+  | "process"
+  | "closing"
+  | "goal_card"
+  | "hero_form"
+  | "contact_direct"
+  | "form_whatsapp"
+  | "testimonials"
+  | "faq";
 type GoogleTag = (...args: unknown[]) => void;
 type Pixel = {
   (...args: unknown[]): void;

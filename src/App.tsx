@@ -54,7 +54,9 @@ function Wordmark() {
       </span>
       <div className="wordmark-copy">
         <span>Letícia Cristina</span>
-        <strong>XP Investimentos <span>· InvestSmart</span></strong>
+        <strong>
+          XP Investimentos <span>· InvestSmart</span>
+        </strong>
       </div>
     </div>
   );
@@ -95,7 +97,9 @@ function Header() {
     <header className="site-header">
       <div className="container header-inner">
         <Wordmark />
-        <nav className="header-nav" aria-label="Navegação principal">{links}</nav>
+        <nav className="header-nav" aria-label="Navegação principal">
+          {links}
+        </nav>
         <ContactLink className="button button--outline header-action" position="header">
           Quero conversar
         </ContactLink>
@@ -121,10 +125,15 @@ function Header() {
         </div>
         <nav aria-label="Navegação mobile">
           {links}
-          <a href="#contato" onClick={() => {
-            mobileMenu.current?.close();
-            track("cta_click", "header");
-          }}>Quero conversar</a>
+          <a
+            href="#contato"
+            onClick={() => {
+              mobileMenu.current?.close();
+              track("cta_click", "header");
+            }}
+          >
+            Quero conversar
+          </a>
         </nav>
       </dialog>
     </header>
@@ -254,7 +263,8 @@ export default function App() {
                 Invista com mais clareza, <em>estratégia e direção.</em>
               </h1>
               <p className="hero-intro">
-                Com Letícia Cristina, assessora da InvestSmart, vinculada à XP Investimentos, você entende quais alternativas combinam com seu perfil e seus objetivos.
+                Com Letícia Cristina, assessora da InvestSmart, vinculada à XP Investimentos, você
+                entende quais alternativas combinam com seu perfil e seus objetivos.
               </p>
 
               <div id="contato" className="hero-form" tabIndex={-1}>
@@ -325,11 +335,15 @@ export default function App() {
                 const Icon = icons[key];
                 return (
                   <li key={key}>
-                    <a className="goal-card" href="#contato" onClick={() => {
-                      setSelectedGoal(goal);
-                      track("objective_selected", "goal_card");
-                      document.getElementById("contato")?.focus({ preventScroll: true });
-                    }}>
+                    <a
+                      className="goal-card"
+                      href="#contato"
+                      onClick={() => {
+                        setSelectedGoal(goal);
+                        track("objective_selected", "goal_card");
+                        document.getElementById("contato")?.focus({ preventScroll: true });
+                      }}
+                    >
                       <Icon className="goal-icon" size={23} aria-hidden="true" />
                       <div>
                         <h3>{title}</h3>
@@ -353,9 +367,17 @@ export default function App() {
               <p>Veja como a assessoria conecta seu perfil às alternativas da XP Investimentos.</p>
             </div>
             <ul data-reveal>
-              <li><strong>Entenda suas escolhas.</strong> Compare alternativas e seus riscos.</li>
-              <li><strong>Organize seus investimentos.</strong> Tenha seus objetivos e prazos como referência.</li>
-              <li><strong>Planeje a diversificação.</strong> Conheça possibilidades compatíveis com seu perfil.</li>
+              <li>
+                <strong>Entenda suas escolhas.</strong> Compare alternativas e seus riscos.
+              </li>
+              <li>
+                <strong>Organize seus investimentos.</strong> Tenha seus objetivos e prazos como
+                referência.
+              </li>
+              <li>
+                <strong>Planeje a diversificação.</strong> Conheça possibilidades compatíveis com
+                seu perfil.
+              </li>
             </ul>
           </div>
           <div className="container process" data-reveal>
@@ -363,7 +385,8 @@ export default function App() {
             <ol className="steps">
               {steps.map(({ title, description }) => (
                 <li key={title}>
-                  <h3>{title}</h3><p>{description}</p>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
                 </li>
               ))}
             </ol>
@@ -395,7 +418,10 @@ export default function App() {
               <p className="eyebrow">Quem vai acompanhar você</p>
               <h2 id="assessora">Prazer, sou Letícia Cristina.</h2>
               <p>Sou assessora de investimentos pela InvestSmart, vinculada à XP Investimentos.</p>
-              <p>Ajudo você a entender as alternativas de investimento e avaliar o que faz sentido para o seu perfil, de acordo com os seus planos.</p>
+              <p>
+                Ajudo você a entender as alternativas de investimento e avaliar o que faz sentido
+                para o seu perfil, de acordo com os seus planos.
+              </p>
               <p className="about-location">
                 <MapPin size={17} aria-hidden="true" /> Volta Redonda (RJ) · Online em todo o Brasil
               </p>
@@ -414,7 +440,10 @@ export default function App() {
             <div className="conversation-panel closing-contact" data-reveal>
               <p className="eyebrow">Conversa inicial sem compromisso</p>
               <h2 id="fechamento">Seu próximo passo começa com uma conversa.</h2>
-              <p>Conte o que você quer alcançar e conheça as possibilidades para os seus investimentos.</p>
+              <p>
+                Conte o que você quer alcançar e conheça as possibilidades para os seus
+                investimentos.
+              </p>
               <div className="contact-actions">
                 <ContactLink position="closing" />
                 <WhatsAppLink className="text-link">
@@ -426,9 +455,13 @@ export default function App() {
               <h2 id="perguntas">Dúvidas rápidas</h2>
               <div className="faq">
                 {questions.map(({ title, text }) => (
-                  <details key={title} name="faq" onToggle={(event) => {
-                    if (event.currentTarget.open) track("faq_open", "faq");
-                  }}>
+                  <details
+                    key={title}
+                    name="faq"
+                    onToggle={(event) => {
+                      if (event.currentTarget.open) track("faq_open", "faq");
+                    }}
+                  >
                     <summary>
                       {title}
                       <Plus size={18} aria-hidden="true" />
