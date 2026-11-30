@@ -1,76 +1,22 @@
-import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  Compass,
-  Layers3,
-  MapPin,
-  MessageCircle,
-  Plus,
-  ShieldCheck,
-} from "lucide-react";
-import { benefits, concerns, questions, steps, testimonials } from "./content";
-import { LeadForm, WhatsAppLink } from "./LeadForm";
+import { ArrowUpRight, BadgeCheck, MapPin, MessageCircle, Plus } from "lucide-react";
+import { whatsappLink } from "../shared/lead";
 import { PrivacyControls } from "./PrivacyControls";
+import { questions, situations, testimonials } from "./content";
 
-const icons = { compass: Compass, layers: Layers3, conversation: MessageCircle };
-
-function Wordmark() {
+function ContactButton({ position }: { position: "hero" | "closing" | "sticky" }) {
   return (
-    <div className="wordmark">
-      <span className="wordmark-mark" aria-hidden="true">
-        L·C
-      </span>
-      <div className="wordmark-copy">
-        <span>Letícia Cristina</span>
-        <strong>InvestSmart · XP Investimentos</strong>
-      </div>
-    </div>
-  );
-}
-
-function ContactLink({ className = "button button--primary" }: { className?: string }) {
-  return (
-    <a className={className} href="#contato">
-      Agendar conversa <ArrowUpRight aria-hidden="true" size={18} />
+    <a
+      className="button button--primary"
+      href={whatsappLink()}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-whatsapp={position}
+    >
+      <MessageCircle size={20} aria-hidden="true" />
+      Chamar no WhatsApp
+      <ArrowUpRight className="button-arrow" size={17} aria-hidden="true" />
     </a>
   );
-}
-
-function MobileContact() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (!("IntersectionObserver" in window)) return;
-
-    let afterHero = false;
-    let nearContact = false;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.target.id === "top") {
-            afterHero = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
-          } else {
-            nearContact = entry.isIntersecting;
-          }
-        }
-        setVisible(afterHero && !nearContact);
-      },
-      { rootMargin: "0px 0px 60px" },
-    );
-    for (const id of ["top", "contato"]) {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    }
-    return () => observer.disconnect();
-  }, []);
-
-  return visible ? (
-    <aside className="mobile-contact" aria-label="Solicitar uma conversa">
-      <ContactLink />
-    </aside>
-  ) : null;
 }
 
 export default function App() {
@@ -79,247 +25,128 @@ export default function App() {
       <a className="skip-link" href="#conteudo">
         Ir para o conteúdo
       </a>
+
       <header className="site-header">
-        <div className="container header-inner">
-          <Wordmark />
-          <ContactLink className="button button--outline header-action" />
+        <div className="container wordmark">
+          <span className="wordmark-mark" aria-hidden="true">
+            L·C
+          </span>
+          <div className="wordmark-copy">
+            <span>Letícia Cristina</span>
+            <strong>InvestSmart · XP Investimentos</strong>
+          </div>
         </div>
       </header>
 
       <main id="conteudo" tabIndex={-1}>
-        <section id="top" className="hero" aria-labelledby="hero-title">
-          <div className="hero-stage">
-            <div className="container hero-grid">
-              <div className="hero-copy">
-                <p className="eyebrow">Assessoria de investimentos</p>
-                <h1 id="hero-title">
-                  <span className="hero-title-main">
-                    <span>Seu</span>
-                    <span>patrimônio,</span>
-                  </span>
-                  <em>nossa prioridade.</em>
-                </h1>
-                <p className="hero-intro">
-                  Quer começar a investir ou rever sua carteira? Converse com Letícia Cristina sobre
-                  seus objetivos, prazos e o que vale avaliar agora.
-                </p>
-                <div className="hero-action">
-                  <ContactLink />
-                  <p>Conversa inicial sem compromisso</p>
-                </div>
-              </div>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="container hero-copy">
+            <p className="eyebrow">Assessoria de investimentos</p>
+            <h1 id="hero-title">
+              Entenda o que vale revisar nos seus <em>investimentos.</em>
+            </h1>
+            <p className="hero-description">
+              Na primeira conversa, Letícia Cristina entende seu objetivo e explica o que faz
+              sentido avaliar na sua carteira ou antes de começar a investir.
+            </p>
+            <div className="hero-action">
+              <ContactButton position="hero" />
+              <p>Conversa inicial sem compromisso</p>
             </div>
-
-            <figure className="hero-portrait">
-              <picture>
-                {!import.meta.env.DEV && (
-                  <>
-                    <source
-                      type="image/avif"
-                      srcSet="/media/leticia-hero-480.avif 480w, /media/leticia-hero-760.avif 760w, /media/leticia-hero-853.avif 853w"
-                      sizes="(min-width: 900px) 44vw, 100vw"
-                    />
-                    <source
-                      type="image/webp"
-                      srcSet="/media/leticia-hero-480.webp 480w, /media/leticia-hero-760.webp 760w, /media/leticia-hero-853.webp 853w"
-                      sizes="(min-width: 900px) 44vw, 100vw"
-                    />
-                  </>
-                )}
-                <img
-                  src="/leticia-1.png"
-                  alt="Letícia Cristina, assessora de investimentos, em seu retrato profissional"
-                  width="853"
-                  height="1280"
-                  fetchPriority="high"
-                />
-              </picture>
-              <figcaption>Volta Redonda / RJ · Atendimento online</figcaption>
-            </figure>
-          </div>
-          <div className="hero-credentials">
-            <ul className="container">
+            <ul className="credentials">
               <li>
-                <BadgeCheck size={19} aria-hidden="true" /> Certificação ANCORD
+                <BadgeCheck size={17} aria-hidden="true" /> Certificação ANCORD · Registro na CVM
               </li>
               <li>
-                <ShieldCheck size={19} aria-hidden="true" /> Registro na CVM
-              </li>
-              <li>
-                <MapPin size={19} aria-hidden="true" /> Online e em Volta Redonda, RJ
+                <MapPin size={17} aria-hidden="true" /> Online em todo o Brasil
               </li>
             </ul>
           </div>
+
+          <figure className="hero-portrait">
+            <picture>
+              {!import.meta.env.DEV && (
+                <>
+                  <source
+                    type="image/avif"
+                    srcSet="/media/leticia-hero-480.avif 480w, /media/leticia-hero-760.avif 760w, /media/leticia-hero-853.avif 853w"
+                    sizes="(min-width: 900px) 44vw, 100vw"
+                  />
+                  <source
+                    type="image/webp"
+                    srcSet="/media/leticia-hero-480.webp 480w, /media/leticia-hero-760.webp 760w, /media/leticia-hero-853.webp 853w"
+                    sizes="(min-width: 900px) 44vw, 100vw"
+                  />
+                </>
+              )}
+              <img
+                src="/leticia-1.png"
+                alt="Letícia Cristina, assessora de investimentos"
+                width="853"
+                height="1280"
+                fetchPriority="high"
+              />
+            </picture>
+            <figcaption>Letícia Cristina · Assessora de investimentos</figcaption>
+          </figure>
         </section>
 
-        <section className="section section--base" aria-labelledby="problema">
-          <div className="container problem-grid">
-            <div>
-              <p className="eyebrow">O seu momento</p>
-              <h2 id="problema">
-                Sua carteira acompanha <em>os seus planos?</em>
+        <div className="section conversion-details">
+          <div className="container conversion-grid">
+            <section aria-labelledby="situacoes">
+              <p className="eyebrow">Para a sua primeira conversa</p>
+              <h2 id="situacoes">
+                O que você quer <em>resolver?</em>
               </h2>
-            </div>
-            <ul className="concerns">
-              {concerns.map(({ title, text }) => (
-                <li key={title}>
-                  <ArrowRight size={20} aria-hidden="true" />
-                  <div>
-                    <h3>{title}</h3>
-                    <p>{text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section id="servicos" className="section section--surface" aria-labelledby="solucao">
-          <div className="container">
-            <div className="section-intro">
-              <p className="eyebrow">O que a assessoria muda</p>
-              <h2 id="solucao">
-                Entenda suas opções. <em>Decida com clareza.</em>
-              </h2>
-              <p>
-                A assessoria conecta o planejamento do seu patrimônio às alternativas da XP,
-                considerando seus objetivos, prazos e perfil de investidor.
-              </p>
-            </div>
-            <ul className="benefits">
-              {benefits.map(({ key, title, text }) => {
-                const Icon = icons[key];
-                return (
-                  <li key={key}>
-                    <Icon size={26} strokeWidth={1.5} aria-hidden="true" />
+              <ul className="situations">
+                {situations.map(({ title, text }) => (
+                  <li key={title}>
                     <h3>{title}</h3>
                     <p>{text}</p>
                   </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-
-        <section id="sobre" className="section section--deep" aria-labelledby="assessora">
-          <div className="container about-grid">
-            <figure className="about-portrait">
-              <img
-                src={import.meta.env.DEV ? "/leticia-2.png" : "/media/leticia-assessora-800.webp"}
-                srcSet={
-                  import.meta.env.DEV
-                    ? undefined
-                    : "/media/leticia-assessora-480.webp 480w, /media/leticia-assessora-800.webp 800w"
-                }
-                sizes="(min-width: 1000px) 430px, (min-width: 768px) 40vw, calc(100vw - 40px)"
-                alt="Letícia Cristina no seu retrato profissional"
-                width="800"
-                height="1200"
-                loading="lazy"
-                decoding="async"
-              />
-            </figure>
-            <div className="about-copy">
-              <p className="eyebrow">Quem acompanha você</p>
-              <h2 id="assessora">Letícia Cristina</h2>
-              <p className="about-lead">
-                A assessoria começa pelas suas perguntas e pelo que você quer construir.
-              </p>
-              <p>
-                Letícia atua pela InvestSmart, escritório contratado pela XP Investimentos. O
-                atendimento parte do seu momento e segue com explicações sobre as alternativas
-                disponíveis, seus riscos e os próximos passos.
-              </p>
-              <ul className="about-details">
-                <li>
-                  <BadgeCheck size={19} aria-hidden="true" /> Certificação ANCORD e registro na CVM
-                </li>
-                <li>
-                  <MapPin size={19} aria-hidden="true" /> Presencial em Volta Redonda e online em
-                  todo o Brasil
-                </li>
+                ))}
               </ul>
-            </div>
-          </div>
-        </section>
+            </section>
 
-        <section className="section section--base" aria-labelledby="depoimentos">
-          <div className="container">
-            <div className="section-intro">
+            <section aria-labelledby="relatos">
               <p className="eyebrow">Mensagens de clientes</p>
-              <h2 id="depoimentos">
-                O que clientes dizem <em>sobre o atendimento.</em>
-              </h2>
-            </div>
-            <div className="testimonials">
-              {testimonials.map(({ quote, image, width, height, alt }) => (
-                <article className="testimonial" key={image}>
-                  <span className="quote-mark" aria-hidden="true">
-                    “
-                  </span>
-                  <blockquote>{quote}</blockquote>
-                  <details className="original-message">
-                    <summary>
-                      Ver mensagem no WhatsApp <Plus size={16} aria-hidden="true" />
-                    </summary>
-                    <img
-                      src={
-                        import.meta.env.DEV
-                          ? "/src/assets/" + image + ".png"
-                          : "/media/" + image + ".webp"
-                      }
-                      alt={alt}
-                      width={width}
-                      height={height}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </details>
-                </article>
-              ))}
-            </div>
+              <h2 id="relatos">Quem já conversou com a Letícia</h2>
+              <div className="testimonials">
+                {testimonials.map(({ quote, image, width, height, alt }) => (
+                  <article className="testimonial" key={image}>
+                    <blockquote>“{quote}”</blockquote>
+                    <details className="original-message">
+                      <summary>
+                        Ver mensagem original <Plus size={16} aria-hidden="true" />
+                      </summary>
+                      <img
+                        src={
+                          import.meta.env.DEV
+                            ? "/src/assets/" + image + ".png"
+                            : "/media/" + image + ".webp"
+                        }
+                        alt={alt}
+                        width={width}
+                        height={height}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </details>
+                  </article>
+                ))}
+              </div>
+            </section>
           </div>
-        </section>
+        </div>
 
-        <section className="section section--surface" aria-labelledby="passos">
-          <div className="container process">
-            <div className="section-intro">
-              <p className="eyebrow">Como funciona</p>
-              <h2 id="passos">
-                O que esperar da <em>primeira conversa</em>
-              </h2>
-              <p>
-                Traga uma dúvida, um objetivo ou a carteira que já tem. A Letícia explica como
-                funciona o acompanhamento e o que faz sentido avaliar primeiro.
-              </p>
-            </div>
-            <ol className="steps">
-              {steps.map(({ title, text }, index) => (
-                <li key={title}>
-                  <span aria-hidden="true">0{index + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ol>
-            <ContactLink className="button button--dark" />
-          </div>
-        </section>
-
-        <section className="section section--base" aria-labelledby="perguntas">
+        <section className="section faq-section" aria-labelledby="perguntas">
           <div className="container faq-grid">
-            <div>
-              <p className="eyebrow">Perguntas frequentes</p>
-              <h2 id="perguntas">
-                O que saber <em>antes de conversar.</em>
-              </h2>
-            </div>
+            <h2 id="perguntas">Antes de chamar</h2>
             <div className="faq">
               {questions.map(({ title, text }) => (
                 <details key={title} name="faq">
                   <summary>
-                    {title}
-                    <Plus size={20} aria-hidden="true" />
+                    {title} <Plus size={18} aria-hidden="true" />
                   </summary>
                   <p>{text}</p>
                 </details>
@@ -328,44 +155,31 @@ export default function App() {
           </div>
         </section>
 
-        <section
-          id="contato"
-          className="section section--deep contact"
-          aria-labelledby="contato-titulo"
-        >
+        <section id="contato" className="section contact" aria-labelledby="contato-titulo">
           <div className="container contact-grid">
-            <div className="contact-copy">
-              <p className="eyebrow">Conversa inicial sem compromisso</p>
-              <h2 id="contato-titulo">
-                Converse com a <em>Letícia</em>
-              </h2>
-              <p>Escolha o que você quer resolver. Assim, a conversa começa pela sua prioridade.</p>
+            <div>
+              <h2 id="contato-titulo">Qual é a sua dúvida sobre investimentos?</h2>
+              <p>Abra o WhatsApp e mande uma mensagem para combinar a primeira conversa.</p>
             </div>
-            <div className="contact-form">
-              <LeadForm />
-              <WhatsAppLink position="contact_direct" className="text-link">
-                <MessageCircle size={18} aria-hidden="true" /> Já quer conversar? Abra o WhatsApp{" "}
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </WhatsAppLink>
-            </div>
+            <ContactButton position="closing" />
           </div>
         </section>
       </main>
 
       <footer className="site-footer">
         <div className="container footer-grid">
-          <Wordmark />
           <p>
             Assessoria prestada pela InvestSmart, escritório contratado pela XP Investimentos CCTVM
             S.A. Investimentos envolvem riscos. Rentabilidade passada não garante rentabilidade
-            futura.
-            <br />
-            Ouvidoria XP Investimentos <a href="tel:08007223730">0800 722 3730</a>
+            futura. Ouvidoria XP Investimentos <a href="tel:08007223730">0800 722 3730</a>.
           </p>
           <PrivacyControls />
         </div>
       </footer>
-      <MobileContact />
+
+      <aside className="mobile-contact" aria-label="Contato pelo WhatsApp" hidden>
+        <ContactButton position="sticky" />
+      </aside>
     </>
   );
 }

@@ -4,25 +4,27 @@ const campaignMode = process.env.QA_MODE === "campaign";
 const directMode = process.env.QA_MODE === "direct";
 const vendors = /googletagmanager\.com|google-analytics\.com|connect\.facebook\.net/;
 
-test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async ({
-  page,
-  request,
-}, info) => {
+test("shows the offer and WhatsApp action on the first screen", async ({ page, request }, info) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route(vendors, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
 
   const response = await request.get("/");
   expect(response.ok()).toBe(true);
-  expect(await response.text()).toContain('id="hero-title"');
+  const html = await response.text();
+  expect(html).toContain('id="hero-title"');
+  expect(html).toContain("https://wa.me/5524988116465");
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   if (campaignMode || directMode) await page.getByRole("button", { name: "Só essenciais" }).click();
 
   const hero = page.locator(".hero-portrait img");
-  await expect
-    .poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth))
-    .toBeGreaterThan(0);
+  const heroAction = page.locator('[data-whatsapp="hero"]');
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Entenda o que vale revisar nos seus investimentos.",
+  );
+  await expect(heroAction).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("nav, main form")).toHaveCount(0);
   await expect
     .poll(() => hero.evaluate((image: HTMLImageElement) => image.currentSrc))
     .toMatch(/\.(avif|webp)$/);
@@ -31,38 +33,14 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   );
   await page.screenshot({ path: "qa/" + info.project.name + "-hero.png", animations: "disabled" });
 
-  await page
-    .getByRole("link", { name: "Agendar conversa" })
-    .filter({ visible: true })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/#contato$/);
-  await expect(page.getByLabel("Seu primeiro nome")).toBeVisible();
-  await expect(page.locator(".mobile-contact")).not.toBeVisible();
-  await page
-    .locator("#contato")
-    .screenshot({ path: "qa/" + info.project.name + "-contact.png", animations: "disabled" });
-  await page.locator("#solucao").scrollIntoViewIfNeeded();
+  const proof = page.locator(".conversion-details");
+  await proof.evaluate((section) =>
+    window.scrollTo(0, section.getBoundingClientRect().top + scrollY),
+  );
   if (["mobile", "webkit"].includes(info.project.name)) {
     await expect(page.locator(".mobile-contact")).toBeVisible();
   }
-
-  const process = page.locator(".process");
-  await expect(process.locator("h2")).toHaveCSS("font-weight", "650");
-  await expect(process.locator("h3").first()).toHaveCSS("font-family", /Inter/);
-  if (["desktop", "firefox"].includes(info.project.name)) {
-    await expect(process.locator("h2")).toHaveCSS("grid-column-start", "1");
-  }
-  if (!campaignMode && ["desktop", "mobile"].includes(info.project.name)) {
-    await process.screenshot({ path: "qa/" + info.project.name + "-process.png" });
-  }
-
-  const faq = page.getByText("O atendimento pode ser online?", { exact: true });
-  await faq.focus();
-  await page.keyboard.press("Enter");
-  await expect(page.getByText("Sim. O atendimento é online", { exact: false })).toBeVisible();
-  const evidence = page.getByText("Ver mensagem no WhatsApp").first();
-  await evidence.click();
+  await page.getByText("Ver mensagem original").first().click();
   await expect
     .poll(() =>
       page
@@ -71,13 +49,20 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
         .evaluate((image: HTMLImageElement) => image.naturalWidth),
     )
     .toBeGreaterThan(0);
-  await evidence.click();
+  await page.getByText("Ver mensagem original").first().click();
+
+  const faq = page.getByText("O atendimento pode ser online?", { exact: true });
+  await faq.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByText("A Letícia atende online em todo o Brasil", { exact: false }),
+  ).toBeVisible();
+
+  const closing = page.locator('[data-whatsapp="closing"]');
+  await closing.scrollIntoViewIfNeeded();
+  await expect(closing).toBeInViewport();
+  await expect(page.locator(".mobile-contact")).not.toBeVisible();
   if (!campaignMode && ["desktop", "mobile"].includes(info.project.name)) {
-    const about = page.locator(".about-portrait img");
-    await about.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => about.evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBeGreaterThan(0);
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator(".mobile-contact")).not.toBeVisible();
     await page.screenshot({ path: "qa/" + info.project.name + "-full.png", fullPage: true });
@@ -85,10 +70,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   expect(errors).toEqual([]);
 });
 
-test("default handoff validates input and prepares an editable WhatsApp message", async ({
-  page,
-  context,
-}) => {
+test("opens the real WhatsApp destination in one click", async ({ page, context }) => {
   test.skip(campaignMode || directMode);
   const requests: string[] = [];
   await context.route(/https:\/\/wa\.me\//, (route) => {
@@ -96,89 +78,75 @@ test("default handoff validates input and prepares an editable WhatsApp message"
     return route.fulfill({ body: "WhatsApp" });
   });
   await page.goto("/?utm_source=meta&utm_campaign=revisao");
-  const form = page.getByRole("form", { name: "Solicite uma conversa" });
-  await form.getByRole("button", { name: "Ir ao WhatsApp" }).click();
-  await expect(page.locator("#lead-name:invalid")).toHaveCount(1);
-  await form.getByLabel("Seu primeiro nome").fill("Dani");
-  await form.getByLabel("O que você quer resolver?").selectOption("revisar");
-  await form.getByRole("button", { name: "Ir ao WhatsApp" }).click();
-  await expect(page.getByRole("heading", { name: "Sua mensagem está pronta." })).toBeFocused();
+  await page.locator('[data-whatsapp="hero"]').click();
   await expect.poll(() => requests.length).toBe(1);
-  const link = new URL(requests[0]);
-  expect(link.pathname).toBe("/5524988116465");
-  expect(link.searchParams.get("text")).toContain("Dani");
-  expect(link.searchParams.get("text")).toContain("revisar minha carteira");
-  await expect(page.getByRole("link", { name: "Abrir WhatsApp", exact: true })).toHaveAttribute(
-    "href",
-    requests[0],
-  );
+
+  const url = new URL(requests[0]);
+  expect(url.pathname).toBe("/5524988116465");
+  expect(url.searchParams.get("text")).toContain("assessoria de investimentos");
+  expect(url.searchParams.has("utm_campaign")).toBe(false);
   await expect(page).toHaveURL(/utm_campaign=revisao/);
+  await expect(page.locator('[data-whatsapp="closing"]')).toHaveAttribute("href", requests[0]);
 });
 
-test("consent blocks vendors and qualified webhook delivery produces one lead event", async ({
-  page,
-}) => {
-  test.skip(!campaignMode);
-  let submissions = 0;
-  let vendorsLoaded = 0;
-  const received: Array<Record<string, unknown>> = [];
-  await page.route(vendors, (route) => {
-    vendorsLoaded++;
-    return route.fulfill({ contentType: "text/javascript", body: "" });
+test("keeps the native contact link usable with JavaScript disabled", async ({ browser }, info) => {
+  test.skip(campaignMode || directMode || info.project.name !== "desktop");
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL: info.project.use.baseURL,
   });
-  await page.route("**/api/lead", async (route) => {
-    const payload = route.request().postDataJSON();
-    received.push(payload);
-    submissions++;
-    if (submissions === 1)
-      await route.fulfill({ status: 502, json: { error: "delivery_unconfirmed" } });
-    else await route.fulfill({ json: { received: true, id: payload.id } });
+  await context.route(/https:\/\/wa\.me\//, (route) => route.fulfill({ body: "WhatsApp" }));
+  const page = await context.newPage();
+  await page.goto("/");
+  const [popup] = await Promise.all([
+    page.waitForEvent("popup"),
+    page.locator('[data-whatsapp="hero"]').click(),
+  ]);
+  await expect(popup).toHaveURL(/wa\.me\/5524988116465/);
+  await context.close();
+});
+
+test("GTM honors consent and reports one click with attribution", async ({ page }) => {
+  test.skip(!campaignMode);
+  let vendorLoads = 0;
+  await page.route(vendors, (route) => {
+    vendorLoads++;
+    return route.fulfill({ contentType: "text/javascript", body: "" });
   });
 
   await page.goto(
     "/?utm_source=meta&utm_medium=cpc&utm_campaign=carteira&utm_content=teste%40example.com",
   );
+  const action = page.locator('[data-whatsapp="hero"]');
+  await action.evaluate((element) =>
+    element.addEventListener("click", (event) => event.preventDefault()),
+  );
   await page.getByRole("button", { name: "Só essenciais" }).click();
-  expect(vendorsLoaded).toBe(0);
+  await action.click();
+  expect(vendorLoads).toBe(0);
+  expect(await page.evaluate(() => window.dataLayer)).toBeUndefined();
+
   await page.getByRole("button", { name: "Preferências de cookies" }).click();
   await page.getByRole("checkbox", { name: "Medição de visitas e interações" }).check();
   await page.getByRole("button", { name: "Salvar preferências" }).click();
-  await expect.poll(() => vendorsLoaded).toBe(1);
-
-  const form = page.getByRole("form", { name: "Solicite uma conversa" });
-  await form.getByLabel("Seu primeiro nome").fill("Dani");
-  await form.getByLabel("O que você quer resolver?").selectOption("planejar");
-  await form.getByLabel("Seu WhatsApp com DDD").fill("123");
-  await form.getByRole("button", { name: "Pedir contato" }).click();
-  await expect(page.locator("#lead-phone:invalid")).toHaveCount(1);
-  await form.getByLabel("Seu WhatsApp com DDD").fill("(24) 98888-8888");
-  await form.getByRole("button", { name: "Pedir contato" }).click();
-  await expect(page.getByRole("alert")).toContainText("Não foi possível confirmar");
-  await form.getByRole("button", { name: "Pedir contato" }).click();
-  await expect(page.getByRole("heading", { name: "Obrigada pelo contato!" })).toBeFocused();
-
-  expect(received).toHaveLength(2);
-  expect(received[0].id).toBe(received[1].id);
-  expect(received[1].phone).toBe("+5524988888888");
-  expect(received[1].campaign).toEqual({
-    utm_source: "meta",
-    utm_medium: "cpc",
-    utm_campaign: "carteira",
-  });
+  await expect.poll(() => vendorLoads).toBe(1);
+  await action.dblclick();
 
   const events = await page.evaluate(
     () => (window.dataLayer ?? []) as Array<Record<string, unknown>>,
   );
-  expect(events.filter((entry) => entry.event === "generate_lead")).toEqual([
+  expect(events.filter((entry) => entry.event === "whatsapp_click")).toEqual([
     expect.objectContaining({
-      event_id: received[1].id,
+      position: "hero",
+      utm_source: "meta",
+      utm_medium: "cpc",
       utm_campaign: "carteira",
       analytics_allowed: true,
       marketing_allowed: false,
     }),
   ]);
-  expect(events.filter((entry) => entry.event === "form_submit_qualified")).toHaveLength(1);
-  expect(JSON.stringify(events)).not.toMatch(/Dani|988888888|example\.com/);
+  expect(events.some((entry) => entry.event === "generate_lead")).toBe(false);
+  expect(JSON.stringify(events)).not.toContain("example.com");
 
   await page.getByRole("button", { name: "Preferências de cookies" }).click();
   await page.getByRole("checkbox", { name: "Medição de visitas e interações" }).uncheck();
@@ -186,24 +154,15 @@ test("consent blocks vendors and qualified webhook delivery produces one lead ev
     page.waitForNavigation(),
     page.getByRole("button", { name: "Salvar preferências" }).click(),
   ]);
-  expect(vendorsLoaded).toBe(1);
+  expect(vendorLoads).toBe(1);
 });
 
-test("direct tags abstain until consent and deduplicate each conversion", async ({
-  page,
-  context,
-}) => {
+test("direct tags report a click to GA4 and Meta after consent", async ({ page }) => {
   test.skip(!directMode);
   const scripts: string[] = [];
-  await context.route(vendors, (route) => {
+  await page.route(vendors, (route) => {
     scripts.push(route.request().url());
     return route.fulfill({ contentType: "text/javascript", body: "" });
-  });
-  await context.route(/https:\/\/wa\.me\//, (route) => route.fulfill({ body: "WhatsApp" }));
-  let id = "";
-  await page.route("**/api/lead", (route) => {
-    id = route.request().postDataJSON().id;
-    return route.fulfill({ json: { received: true, id } });
   });
 
   await page.goto("/?utm_source=google&utm_campaign=carteira");
@@ -218,57 +177,31 @@ test("direct tags abstain until consent and deduplicate each conversion", async 
     ]),
   );
 
-  await page.getByRole("link", { name: "Já quer conversar? Abra o WhatsApp" }).click();
-  const form = page.getByRole("form", { name: "Solicite uma conversa" });
-  await form.getByLabel("Seu primeiro nome").fill("Dani");
-  await form.getByLabel("O que você quer resolver?").selectOption("revisar");
-  await form.getByLabel("Seu WhatsApp com DDD").fill("(24) 98888-8888");
-  await form.getByRole("button", { name: "Pedir contato" }).click();
-  await expect(page.getByRole("heading", { name: "Obrigada pelo contato!" })).toBeVisible();
+  const action = page.locator('[data-whatsapp="hero"]');
+  await action.evaluate((element) =>
+    element.addEventListener("click", (event) => event.preventDefault()),
+  );
+  await action.dblclick();
 
   const queues = await page.evaluate(() => ({
     google: (window.dataLayer ?? []).map((item) => Array.from(item as ArrayLike<unknown>)),
     meta: window.fbq?.queue ?? [],
   }));
   expect(queues.google.filter((entry) => entry[1] === "whatsapp_click")).toHaveLength(1);
-  expect(queues.google.filter((entry) => entry[1] === "generate_lead")).toHaveLength(1);
-  expect(queues.google.filter((entry) => entry[1] === "conversion")).toEqual([
-    ["event", "conversion", { send_to: "AW-987654321/fake_label", transaction_id: id }],
-  ]);
-  expect(queues.meta.filter((entry) => entry[1] === "Lead")).toEqual([
-    ["track", "Lead", { channel: "webhook" }, { eventID: id }],
-  ]);
-  expect(JSON.stringify(queues)).not.toMatch(/Dani|988888888/);
+  expect(queues.meta.filter((entry) => entry[1] === "WhatsAppClick")).toHaveLength(1);
+  expect(queues.google.some((entry) => entry[1] === "conversion")).toBe(false);
+  expect(queues.meta.some((entry) => entry[1] === "Lead")).toBe(false);
 });
 
-test("preserves the original typography and fits the mobile opening at narrow widths", async ({
-  page,
-}, info) => {
+test("fits the headline and CTA at common mobile widths", async ({ page }, info) => {
   test.skip(campaignMode || directMode || !["mobile", "webkit"].includes(info.project.name));
-
   await page.goto("/");
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-  const heading = page.locator("#hero-title");
-  const longWord = page.locator(".hero-title-main span").last();
-  const cta = page.locator(".hero-action .button");
-  const portrait = page.locator(".hero-portrait");
-
-  await expect(heading).toHaveCSS("font-family", /Syne/);
-  await expect(longWord).toHaveText("patrimônio,");
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 568 });
-    const titleBox = await longWord.evaluate((line) => {
-      const word = document.createRange();
-      word.selectNodeContents(line);
-      const { left, right } = word.getBoundingClientRect();
-      return { left, right };
-    });
-    expect(titleBox.left).toBeGreaterThanOrEqual(0);
-    expect(titleBox.right).toBeLessThanOrEqual(width - 12);
-    await expect(cta).toBeInViewport({ ratio: 1 });
-    await expect(portrait).toBeInViewport({ ratio: 0.35 });
+    await expect(page.locator('[data-whatsapp="hero"]')).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     if (width === 320) {
       await page.screenshot({ path: "qa/" + info.project.name + "-320.png", scale: "css" });

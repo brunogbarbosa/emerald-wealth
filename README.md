@@ -1,43 +1,31 @@
 # Letícia Cristina · Assessoria de investimentos
 
-Landing page Vite/React pré-renderizada no build e publicada na Vercel. O repositório já contém os retratos e as mensagens originais usados na página. O build gera os formatos e tamanhos de imagem servidos aos navegadores.
+Landing page Vite/React publicada na Vercel. O build pré-renderiza o HTML e gera as imagens responsivas. O navegador carrega um script pequeno para o contato fixo, o consentimento e a mensuração.
 
 ## Recebimento dos contatos
 
-Por padrão, o formulário prepara uma mensagem e abre o WhatsApp da Letícia. O visitante revisa e envia a mensagem no aplicativo. A página mede cliques e formulários preenchidos quando há consentimento, e reserva o evento de lead confirmado para o aceite do destino.
+A ação da página abre uma mensagem pronta no WhatsApp da Letícia. O visitante revisa e envia a mensagem pelo próprio WhatsApp. O evento whatsapp_click mede a abertura do canal. A recepção da mensagem e a qualificação comercial são verificadas no atendimento.
 
-Para receber os pedidos em um CRM ou automação já existente, configure estas variáveis na Vercel e refaça o deploy.
+A função POST /api/lead continua disponível para automações que já a utilizem. A landing page usa o WhatsApp como caminho de contato. Configure LEAD_WEBHOOK_URL com o destino HTTPS e LEAD_WEBHOOK_TOKEN com o token Bearer privado no ambiente da função para integrar um cliente externo.
 
-| Variável | Valor |
-| --- | --- |
-| VITE_LEAD_CAPTURE_MODE | webhook |
-| LEAD_WEBHOOK_URL | URL HTTPS do destino, acessível pela função da Vercel |
-| LEAD_WEBHOOK_TOKEN | Token Bearer privado do destino |
-
-A função POST /api/lead valida e encaminha os campos id, name, phone, goal e campaign. O telefone usa E.164 e o objetivo é uma chave definida em shared/lead.ts. O destino precisa usar Idempotency-Key para armazenar cada ID uma única vez e responder 2xx com JSON {"received":true,"id":"<mesmo ID>"} após gravar o contato. Deve retornar o mesmo recibo em tentativas com um ID já recebido. A página oferece o WhatsApp se a entrega não puder ser confirmada. Mantenha o token exclusivamente no ambiente da função, sem o prefixo VITE_.
+A função valida e encaminha id, name, phone, goal e campaign. O destino usa Idempotency-Key para gravar cada contato uma única vez e responde com JSON {"received":true,"id":"<mesmo ID>"} após recebê-lo. O token fica exclusivamente no servidor.
 
 ## Mensuração
 
-Configure um dos modos e refaça o deploy.
+Configure um dos modos na Vercel e refaça o deploy.
 
 | Variável | Uso |
 | --- | --- |
 | VITE_GTM_ID | Contêiner do Google Tag Manager (GTM-…) |
 | VITE_GA4_ID | ID do GA4 (G-…) no modo direto |
 | VITE_GOOGLE_ADS_ID | ID do Google Ads (AW-…) no modo direto |
-| VITE_GOOGLE_ADS_LEAD_LABEL | Rótulo da ação Lead no Google Ads no modo direto |
 | VITE_META_PIXEL_ID | ID numérico do Meta Pixel no modo direto |
 
-Com GTM, os quatro IDs do modo direto são dispensáveis. Configure as tags dentro do contêiner sobre os eventos abaixo. A página carrega tags após uma escolha positiva. Use o Consent Mode e condicione cada acionador ao sinal correspondente, analytics_allowed para GA4 e marketing_allowed para Google Ads e Meta. Configure o Google tag com envio automático de page_view desativado e use os eventos do dataLayer para disparar. Em GA4, desative a coleta automática de interações de formulários e cliques de saída se usar os eventos manuais da página.
+Com GTM, configure as tags no contêiner e use lp_page_view para visualização da página e whatsapp_click para intenção de contato. Cada tag deve respeitar o sinal de consentimento da sua categoria. Configure o Google tag com page_view automático desativado e desative cliques de saída automáticos no GA4 se for medir pelo evento manual.
 
-| Evento | Quando é emitido |
-| --- | --- |
-| lp_page_view | Visualização depois da autorização de uma categoria, no modo GTM. Use page_location e a categoria correspondente para emitir uma visualização por fornecedor. |
-| whatsapp_click | Abertura do WhatsApp, com position indicando o botão |
-| form_submit_qualified | Formulário validado para o WhatsApp ou recebido pelo destino configurado |
-| generate_lead | Pedido recebido e confirmado pelo webhook |
+No modo direto, GA4 recebe whatsapp_click e Meta recebe WhatsAppClick. O clique registra a posição do botão (hero, closing ou sticky). Use uma ação separada para cliques se quiser importá-los no Google Ads. Para mensurar leads confirmados, use a confirmação no atendimento ou um CRM conectado ao canal.
 
-Em GTM, use event_id como Transaction ID do Google Ads e eventID do Meta Pixel para generate_lead. Mapeie whatsapp_click para um evento de intenção e mantenha-o fora da ação de conversão de leads confirmados. No modo direto, esses mapeamentos são feitos pela página. UTMs aceitas são preservadas na sessão após autorização e podem acompanhar o lead; nome, telefone e objetivo ficam fora das tags. Use apenas valores de campanha nas UTMs.
+As UTMs válidas são preservadas na sessão após autorização. Os eventos da landing enviam dados de campanha e posição do botão. Nome, telefone e conteúdo da conversa ficam fora das tags.
 
 - [Consent Mode básico do Google](https://developers.google.com/tag-platform/security/concepts/consent-mode)
 - [Eventos padrão do Meta Pixel](https://developers.facebook.com/docs/meta-pixel/implementation/pixel-for-official-events/)
@@ -47,4 +35,4 @@ Em GTM, use event_id como Transaction ID do Google Ads e eventID do Meta Pixel p
 
 ## Validação remota
 
-O workflow Validação da landing page executa TypeScript, lint da implementação, testes do endpoint, build, testes de navegação em desktop e mobile e Lighthouse. Os artefatos incluem as capturas de validação e o relatório do Lighthouse. A validação utiliza um receptor simulado para os leads, sem criar contatos na operação real.
+O GitHub Actions verifica TypeScript, lint, API, build, abertura do WhatsApp, layout, consentimento, UTMs e Lighthouse. As chamadas a provedores e a abertura do WhatsApp são simuladas nos testes.
