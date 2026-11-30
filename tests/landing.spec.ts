@@ -1,8 +1,26 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const campaignMode = process.env.QA_MODE === "campaign";
 const directMode = process.env.QA_MODE === "direct";
 const vendors = /googletagmanager\.com|google-analytics\.com|connect\.facebook\.net/;
+
+async function captureFullPage(page: Page, width: number) {
+  await page.locator(".about-portrait img").scrollIntoViewIfNeeded();
+  await page.locator(".message-preview img").scrollIntoViewIfNeeded();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {})));
+    window.scrollTo(0, 0);
+  });
+  await expect(page.locator(".mobile-contact")).not.toBeVisible();
+  await page.screenshot({
+    path: "qa/pagina-" + width + "px.png",
+    fullPage: true,
+    animations: "disabled",
+    scale: "css",
+  });
+}
 
 test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async ({
   page,
@@ -144,6 +162,7 @@ test("checks required fields and hands off qualified details without sending a m
       sameOriginPosts.push(request.url());
   });
 
+  await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
   await page.goto("/?utm_source=meta");
   const form = page.getByRole("form");
   const submit = form.getByRole("button", { name: "Quero conversar com uma assessora" });
@@ -166,6 +185,22 @@ test("checks required fields and hands off qualified details without sending a m
   expect(link.searchParams.get("text")).toContain("Meu nome: Ana Júlia");
   expect(link.searchParams.get("text")).toContain("Meu objetivo: Quero revisar minha carteira");
   expect(link.searchParams.get("text")).toContain("prefiro informar durante nossa conversa");
+  const reopen = page.getByRole("button", { name: "Abrir WhatsApp" });
+  const blocked = await reopen.evaluate((button) => {
+    let attempts = 0;
+    const original = window.open;
+    window.open = () => {
+      attempts++;
+      return null;
+    };
+    button.click();
+    window.open = original;
+    return attempts;
+  });
+  expect(blocked).toBe(0);
+  await page.clock.setFixedTime(new Date("2026-01-01T12:00:01Z"));
+  await reopen.click();
+  await expect.poll(() => handoffs.length).toBe(2);
   expect(sameOriginPosts).toEqual([]);
   const stored = await page.evaluate(() =>
     JSON.stringify({ localStorage, sessionStorage, url: location.href }),
@@ -175,8 +210,8 @@ test("checks required fields and hands off qualified details without sending a m
   await expect(form.getByLabel("Seu nome")).toHaveValue("Ana Júlia");
   await expect(form.locator("#lead-range")).toHaveValue("prefer_not_to_say");
   await page.getByRole("link", { name: "Chamar no WhatsApp" }).click();
-  await expect.poll(() => handoffs.length).toBe(2);
-  expect(new URL(handoffs[1]).searchParams.get("text")).not.toMatch(
+  await expect.poll(() => handoffs.length).toBe(3);
+  expect(new URL(handoffs[2]).searchParams.get("text")).not.toMatch(
     /Ana Júlia|Valor para investimento/,
   );
 });
@@ -316,6 +351,50 @@ test("desktop and tablet breakpoints preserve the available page width", async (
     await page.setViewportSize({ width, height: 900 });
     await expect(page.getByRole("form")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page.screenshot({ path: "qa/width-" + width + ".png" });
+    if ([768, 1440].includes(width)) await captureFullPage(page, width);
   }
 });
+
+test("mobile full-page capture from a fresh visit", async ({ page }, info) => {
+  test.skip(campaignMode || directMode || info.project.name !== "mobile");
+  await page.goto("/");
+  await captureFullPage(page, 390);
+});
+
+const investorProfiles = [
+  ["Quero começar a investir", "comecar", "up_to_10k", "Até R$ 10 mil"],
+  ["Já tenho investimentos", "revisar", "100k_under_300k", "De R$ 100 mil a menos de R$ 300 mil"],
+  [
+    "Quero construir patrimônio",
+    "construir",
+    "500k_under_1m",
+    "De R$ 500 mil a menos de R$ 1 milhão",
+  ],
+] as const;
+
+for (const [card, goal, range, label] of investorProfiles) {
+  test("opens WhatsApp for the range " + range, async ({ page, context }, info) => {
+    test.skip(
+      campaignMode || directMode || !["desktop", "mobile", "webkit"].includes(info.project.name),
+    );
+    const handoffs: string[] = [];
+    await context.route("https://wa.me/**", (route) => {
+      handoffs.push(route.request().url());
+      return route.fulfill({ body: "WhatsApp de teste" });
+    });
+    await page.goto("/");
+    await page.locator(".goal-card").filter({ hasText: card }).click();
+    await expect(page.locator("#lead-goal")).toHaveValue(goal);
+    await expect(page.locator("#lead-range")).toHaveValue("");
+    await page.getByLabel("Seu nome").fill("Hélio D’Ávila");
+    await page.locator("#lead-range").selectOption(range);
+    await page.getByRole("button", { name: "Quero conversar com uma assessora" }).click();
+    await expect.poll(() => handoffs.length).toBe(1);
+    const destination = new URL(handoffs[0]);
+    expect(destination.origin + destination.pathname).toBe("https://wa.me/5524988116465");
+    const message = destination.searchParams.get("text") ?? "";
+    expect(message).toContain("Meu nome: Hélio D’Ávila");
+    expect(message).toContain("Valor disponível ou previsto para investimento: " + label);
+    expect(message).not.toContain(range);
+  });
+}

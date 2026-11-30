@@ -85,7 +85,7 @@ await sharp("public/og-image.png.png")
 
 const fontFiles = await readdir("dist/assets");
 const fontPreloads = fontFiles
-  .filter((file) => /^(syne|inter)-latin-wght-normal-.*\.woff2$/.test(file))
+  .filter((file) => /^inter-latin-wght-normal-.*\.woff2$/.test(file))
   .map(
     (file) =>
       '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/' + file + '">',

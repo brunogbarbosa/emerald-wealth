@@ -305,7 +305,6 @@ export default function App() {
                   alt="Letícia Cristina, assessora de investimentos"
                   width="1024"
                   height="1536"
-                  fetchPriority="high"
                 />
               </picture>
             </figure>

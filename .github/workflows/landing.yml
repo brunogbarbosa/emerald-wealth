@@ -9,7 +9,7 @@ jobs:
   landing:
     if: github.event_name != 'deployment_status'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -24,18 +24,23 @@ jobs:
       - run: bunx playwright install --with-deps chromium firefox webkit
       - name: Verificar navegação e WhatsApp
         run: bunx playwright test
-      - name: Lighthouse mobile
+      - name: Lighthouse mobile e desktop
+        env:
+          AUDIT_BASE: ${{ github.ref_name == 'rebuild/captacao-whatsapp' && '8e33cc2a18333c95fb09afe6dd5fca63c978ffeb' || '' }}
         run: |
+          if [ -n "$AUDIT_BASE" ] && [ "$AUDIT_BASE" != "$GITHUB_SHA" ]; then
+            git fetch --depth=1 origin "$AUDIT_BASE"
+            git worktree add --detach "$RUNNER_TEMP/landing-baseline" FETCH_HEAD
+            ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/landing-baseline/node_modules"
+            (cd "$RUNNER_TEMP/landing-baseline" && bun run build)
+            (cd "$RUNNER_TEMP/landing-baseline" && exec bun run preview --host 127.0.0.1 --port 4175 --strictPort) &
+            baseline=$!
+          fi
           bun run preview --host 127.0.0.1 --port 4174 --strictPort &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4174/ -o /dev/null; then break; fi
-            sleep 1
-          done
-          npx --yes lighthouse@13.6.0 http://127.0.0.1:4174/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=qa/lighthouse.json --quiet
-          cp dist/media/og.jpg qa/og.jpg
-          node -e 'const r=require("./qa/lighthouse.json"); for (const [k,v] of Object.entries(r.categories)) console.log(k,Math.round(v.score*100)); for (const k of ["largest-contentful-paint","cumulative-layout-shift","total-blocking-time"]) console.log(k,r.audits[k].numericValue);'
+          candidate=$!
+          trap 'kill "$candidate" ${baseline:+"$baseline"} 2>/dev/null || true' EXIT
+          export CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/audit-performance.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

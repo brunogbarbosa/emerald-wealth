@@ -25,10 +25,5 @@
         }
       ]
     }
-  ],
-  "git": {
-    "deploymentEnabled": {
-      "rebuild/captacao-whatsapp": false
-    }
-  }
+  ]
 }

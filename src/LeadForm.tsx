@@ -43,6 +43,7 @@ export function LeadForm({
   const rangeInput = useRef<HTMLSelectElement>(null);
   const started = useRef(false);
   const prepared = useRef("");
+  const lastOpened = useRef(0);
   const [messageReady, setMessageReady] = useState(false);
   const [draft, setDraft] = useState({ name: "", range: "" });
 
@@ -51,9 +52,11 @@ export function LeadForm({
   }, [messageReady]);
 
   function openWhatsApp() {
-    if (!prepared.current) return;
-    track("whatsapp_click", "form_whatsapp");
+    const now = Date.now();
+    if (!prepared.current || now - lastOpened.current < 650) return;
+    lastOpened.current = now;
     window.open(prepared.current, "_blank", "noopener,noreferrer");
+    track("whatsapp_click", "form_whatsapp");
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -110,6 +113,7 @@ export function LeadForm({
         type="button"
         onClick={() => {
           prepared.current = "";
+          lastOpened.current = 0;
           setMessageReady(false);
           requestAnimationFrame(() => nameInput.current?.focus());
         }}

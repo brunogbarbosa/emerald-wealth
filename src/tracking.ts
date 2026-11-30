@@ -49,7 +49,9 @@ const ga4 = validId(import.meta.env.VITE_GA4_ID, /^G-[A-Z0-9]+$/);
 const ads = validId(import.meta.env.VITE_GOOGLE_ADS_ID, /^AW-\d+$/);
 const pixelId = validId(import.meta.env.VITE_META_PIXEL_ID, /^\d{5,22}$/);
 
-const privacyReviewed = import.meta.env.VITE_TRACKING_PRIVACY_REVIEWED === "true";
+const privacyReviewed =
+  import.meta.env.VITE_TRACKING_PRIVACY_REVIEWED === "true" &&
+  import.meta.env.VITE_VERCEL_ENV !== "preview";
 
 export const consentCategories = {
   analytics: privacyReviewed && Boolean(gtm || ga4),
