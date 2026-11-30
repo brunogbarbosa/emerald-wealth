@@ -128,9 +128,9 @@ export function LeadForm() {
     return (
       <div className="lead-card confirmation" aria-live="polite">
         <Check className="confirmation-icon" size={27} aria-hidden="true" />
-        <h3 tabIndex={-1} ref={confirmation}>
+        <h2 tabIndex={-1} ref={confirmation}>
           {state === "received" ? "Obrigada pelo contato!" : "Sua mensagem está pronta."}
-        </h3>
+        </h2>
         <p>
           {state === "received"
             ? "A Letícia vai usar o WhatsApp informado para falar sobre o seu objetivo e combinar o próximo passo."
@@ -159,14 +159,11 @@ export function LeadForm() {
       className="lead-card"
       action="/api/lead"
       method="post"
-      aria-labelledby="lead-title"
+      aria-label="Solicite uma conversa"
       onSubmit={submit}
       onInput={handleInput}
       aria-busy={state === "pending"}
     >
-      <h3 id="lead-title" className="visually-hidden">
-        Solicite uma conversa
-      </h3>
       <fieldset disabled={state === "pending"}>
         <div className="field field--icon">
           <label className="visually-hidden" htmlFor="lead-name">

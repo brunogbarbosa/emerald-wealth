@@ -138,6 +138,18 @@ export default function App() {
                   <>
                     <source
                       type="image/avif"
+                      media="(max-width: 899px)"
+                      srcSet="/media/leticia-hero-mobile-480.avif 480w, /media/leticia-hero-mobile-760.avif 760w"
+                      sizes="100vw"
+                    />
+                    <source
+                      type="image/webp"
+                      media="(max-width: 899px)"
+                      srcSet="/media/leticia-hero-mobile-480.webp 480w, /media/leticia-hero-mobile-760.webp 760w"
+                      sizes="100vw"
+                    />
+                    <source
+                      type="image/avif"
                       srcSet="/media/leticia-hero-480.avif 480w, /media/leticia-hero-760.avif 760w, /media/leticia-hero-1024.avif 1024w"
                       sizes="(min-width: 1400px) 655px, (min-width: 900px) 48vw, 100vw"
                     />

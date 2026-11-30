@@ -19,21 +19,23 @@ const portrait = await sharp(rgb)
 if ((await sharp(portrait).stats()).isOpaque) {
   throw new Error("A máscara do retrato precisa produzir transparência.");
 }
-const heroCrop = { left: 0, top: 110, width: 1024, height: 1096 };
+const variants = [
+  { name: "leticia-hero", height: 1096, widths: [480, 760, 1024] },
+  { name: "leticia-hero-mobile", height: 674, widths: [480, 760] },
+];
 
 await Promise.all([
-  ...[480, 760, 1024].flatMap((width) => [
-    sharp(portrait)
-      .extract(heroCrop)
-      .resize(width)
-      .avif({ quality: 54 })
-      .toFile("dist/media/leticia-hero-" + width + ".avif"),
-    sharp(portrait)
-      .extract(heroCrop)
-      .resize(width)
-      .webp({ quality: 81 })
-      .toFile("dist/media/leticia-hero-" + width + ".webp"),
-  ]),
+  ...variants.flatMap(({ name, height, widths }) =>
+    widths.flatMap((width) => {
+      const crop = { left: 0, top: 110, width: 1024, height };
+      const image = sharp(portrait).extract(crop).resize(width);
+      const path = "dist/media/" + name + "-" + width;
+      return [
+        image.clone().avif({ quality: 54 }).toFile(path + ".avif"),
+        image.clone().webp({ quality: 81 }).toFile(path + ".webp"),
+      ];
+    }),
+  ),
   ...[480, 800].map((width) =>
     sharp(about)
       .resize(width)
@@ -58,7 +60,7 @@ await Promise.all([
     .toFile("dist/media/apple-touch-icon.png"),
 ]);
 
-for (const image of ["leticia-hero-480.avif", "leticia-hero-760.webp"]) {
+for (const image of ["leticia-hero-mobile-480.avif", "leticia-hero-760.webp"]) {
   if (!(await sharp("dist/media/" + image).metadata()).hasAlpha) {
     throw new Error("O formato de saída precisa preservar a transparência do retrato.");
   }

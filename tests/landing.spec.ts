@@ -269,6 +269,9 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
   const portrait = page.locator(".hero-portrait");
   await expect(heading).toHaveCSS("font-family", /Inter/);
   await expect(page.locator(".header-action")).not.toBeVisible();
+  await expect
+    .poll(() => portrait.locator("img").evaluate((image) => image.currentSrc))
+    .toContain("leticia-hero-mobile-");
   for (const width of [320, 360, 390, 430]) {
     await page.setViewportSize({ width, height: 568 });
     await expect(cta).toBeInViewport({ ratio: 1 });
