@@ -216,11 +216,7 @@ export function LeadForm() {
           </p>
         )}
         <button type="submit" className="button button--dark">
-          {state === "pending"
-            ? "Enviando…"
-            : webhookMode
-              ? "Pedir contato"
-              : "Ir ao WhatsApp"}
+          {state === "pending" ? "Enviando…" : webhookMode ? "Pedir contato" : "Ir ao WhatsApp"}
           {webhookMode ? (
             <ArrowUpRight size={18} aria-hidden="true" />
           ) : (
