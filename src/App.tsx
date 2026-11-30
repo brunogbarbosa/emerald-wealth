@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -12,6 +12,7 @@ import {
   Plus,
   ShieldCheck,
   Target,
+  X,
 } from "lucide-react";
 import { benefits, questions, steps, testimonials } from "./content";
 import { LeadForm, WhatsAppLink } from "./LeadForm";
@@ -102,6 +103,7 @@ function MobileContact() {
 
 function ClientStories() {
   const [active, setActive] = useState(0);
+  const message = useRef<HTMLDialogElement>(null);
   const { quote, image, width, height, alt } = testimonials[active];
 
   return (
@@ -132,8 +134,32 @@ function ClientStories() {
         </div>
       </div>
       <figure className="message-preview">
+        <button
+          className="message-open"
+          type="button"
+          aria-label="Ampliar mensagem original"
+          onClick={() => message.current?.showModal()}
+        >
+          <img
+            key={image}
+            src={import.meta.env.DEV ? "/src/assets/" + image + ".png" : "/media/" + image + ".webp"}
+            alt={alt}
+            width={width}
+            height={height}
+            loading="lazy"
+            decoding="async"
+          />
+        </button>
+        <figcaption>Mensagem original · Toque para ampliar</figcaption>
+      </figure>
+      <dialog className="message-dialog" ref={message} aria-labelledby="message-title">
+        <div className="message-dialog-header">
+          <h2 id="message-title">Mensagem original</h2>
+          <button type="button" aria-label="Fechar mensagem" onClick={() => message.current?.close()}>
+            <X size={22} aria-hidden="true" />
+          </button>
+        </div>
         <img
-          key={image}
           src={import.meta.env.DEV ? "/src/assets/" + image + ".png" : "/media/" + image + ".webp"}
           alt={alt}
           width={width}
@@ -141,8 +167,7 @@ function ClientStories() {
           loading="lazy"
           decoding="async"
         />
-        <figcaption>Mensagem original no WhatsApp</figcaption>
-      </figure>
+      </dialog>
     </div>
   );
 }

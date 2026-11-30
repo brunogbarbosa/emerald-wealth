@@ -76,6 +76,10 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     .poll(() => proof.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
   await expect(proof).toHaveAttribute("src", "/media/wa-2.webp");
+  await page.getByRole("button", { name: "Ampliar mensagem original" }).click();
+  await expect(page.getByRole("dialog", { name: "Mensagem original" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Mensagem original" })).not.toBeVisible();
   await page.getByRole("button", { name: "Próximo depoimento" }).click();
   await expect(proof).toHaveAttribute("src", "/media/wa-1.webp");
   await expect(page.locator(".testimonial-copy blockquote")).toContainText("minha carteira");

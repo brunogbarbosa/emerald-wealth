@@ -265,6 +265,22 @@ h3 { font-size: 1rem; font-weight: 620; line-height: 1.3; }
 }
 .message-preview img { width: 100%; height: 240px; object-fit: contain; border-radius: 8px; }
 .message-preview figcaption { margin-top: 11px; text-align: center; color: var(--muted); font-size: 0.72rem; }
+.message-open { display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: zoom-in; }
+.message-dialog {
+  width: min(600px, calc(100% - 28px));
+  max-height: calc(100% - 28px);
+  padding: 16px;
+  color: var(--white);
+  background: var(--deep);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+}
+.message-dialog::backdrop { background: #030a08db; }
+.message-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.message-dialog-header h2 { font-size: 1rem; letter-spacing: 0; }
+.message-dialog-header button { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; color: var(--white); background: transparent; border: 1px solid var(--line); border-radius: 50%; }
+.message-dialog > img { width: 100%; height: auto; max-height: calc(100dvh - 130px); object-fit: contain; }
+
 
 .next-step { padding-top: 10px; background: var(--void); }
 .decision-grid { display: grid; gap: 36px; align-items: start; }
