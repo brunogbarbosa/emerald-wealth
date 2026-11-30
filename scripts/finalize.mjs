@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { render } from "../dist-ssr/entry-server.js";
 
@@ -47,11 +47,21 @@ await sharp("public/og-image.png.png")
   .jpeg({ quality: 87 })
   .toFile("dist/media/og.jpg");
 
+const fontFiles = await readdir("dist/assets");
+const fontPreloads = fontFiles
+  .filter((file) => /^(syne|inter)-latin-wght-normal-.*\.woff2$/.test(file))
+  .map(
+    (file) =>
+      '<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/' + file + '">',
+  )
+  .join("\n    ");
+
 const template = await readFile("dist/index.html", "utf8");
+const withFonts = template.replace("</title>", () => "</title>\n    " + fontPreloads);
 const marker = '<div id="root"></div>';
 if (!template.includes(marker))
   throw new Error("Não foi encontrado o elemento raiz para pré-renderização.");
 await writeFile(
   "dist/index.html",
-  template.replace(marker, () => '<div id="root">' + render() + "</div>"),
+  withFonts.replace(marker, () => '<div id="root">' + render() + "</div>"),
 );
