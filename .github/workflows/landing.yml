@@ -1,0 +1,65 @@
+name: Validação da landing page
+
+on:
+  push:
+    branches: [main, rebuild/conversao]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  landing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install
+      - name: Formatar arquivos alterados para revisão
+        run: |
+          bunx prettier --write src/App.tsx src/LeadForm.tsx src/PrivacyControls.tsx src/content.ts src/tracking.ts src/main.tsx src/entry-server.tsx src/styles.css api shared tests scripts playwright.config.ts package.json tsconfig.json index.html vercel.json
+          git diff --binary > /tmp/format.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: format
+          path: |
+            /tmp/format.patch
+            bun.lock
+      - run: bun run typecheck
+      - name: Lint da landing page
+        run: bunx eslint src/App.tsx src/LeadForm.tsx src/PrivacyControls.tsx src/content.ts src/tracking.ts src/main.tsx src/entry-server.tsx api shared tests scripts playwright.config.ts
+      - run: bun test tests/lead.test.ts
+      - run: bun run build
+      - run: bunx playwright install --with-deps chromium
+      - name: Verificar navegação e WhatsApp
+        run: bunx playwright test
+      - name: Lighthouse mobile
+        run: |
+          bun run preview --host 127.0.0.1 --port 4173 --strictPort &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          npx --yes lighthouse@13.6.0 http://127.0.0.1:4173/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=qa/lighthouse.json --quiet
+          node -e 'const r=require("./qa/lighthouse.json"); for (const [k,v] of Object.entries(r.categories)) console.log(k,Math.round(v.score*100));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: landing-default
+          path: |
+            qa/
+            test-results/
+      - name: Verificar consentimento, atribuição e recebimento
+        env:
+          VITE_LEAD_CAPTURE_MODE: webhook
+          VITE_GTM_ID: GTM-AAAAAAA
+          VITE_GA4_ID: G-TEST0000
+          VITE_META_PIXEL_ID: "1234567890123"
+          QA_MODE: campaign
+        run: |
+          bun run build
+          bunx playwright test
