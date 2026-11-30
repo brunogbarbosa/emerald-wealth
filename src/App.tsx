@@ -166,14 +166,7 @@ function ClientStories() {
             <X size={22} aria-hidden="true" />
           </button>
         </div>
-        <img
-          src={source}
-          alt={alt}
-          width={width}
-          height={height}
-          loading="lazy"
-          decoding="async"
-        />
+        <img src={source} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
       </dialog>
     </div>
   );
