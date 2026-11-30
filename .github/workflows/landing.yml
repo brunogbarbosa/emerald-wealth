@@ -22,12 +22,27 @@ jobs:
       - name: Formatar arquivos alterados para revisão
         run: |
           bunx prettier --write src/App.tsx src/LeadForm.tsx src/PrivacyControls.tsx src/content.ts src/tracking.ts src/main.tsx src/entry-server.tsx src/styles.css api shared tests scripts playwright.config.ts package.json tsconfig.json index.html vercel.json
-          git diff --binary > /tmp/format.patch
       - uses: actions/upload-artifact@v4
         with:
           name: format
           path: |
-            /tmp/format.patch
+            src/App.tsx
+            src/LeadForm.tsx
+            src/PrivacyControls.tsx
+            src/content.ts
+            src/tracking.ts
+            src/main.tsx
+            src/entry-server.tsx
+            src/styles.css
+            api/lead.ts
+            shared/lead.ts
+            tests/*.ts
+            scripts/finalize.mjs
+            playwright.config.ts
+            package.json
+            tsconfig.json
+            index.html
+            vercel.json
             bun.lock
       - run: bun run typecheck
       - name: Lint da landing page
@@ -45,6 +60,7 @@ jobs:
             sleep 1
           done
           npx --yes lighthouse@13.6.0 http://127.0.0.1:4173/ --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=qa/lighthouse.json --quiet
+          cp dist/media/og.jpg qa/og.jpg
           node -e 'const r=require("./qa/lighthouse.json"); for (const [k,v] of Object.entries(r.categories)) console.log(k,Math.round(v.score*100));'
       - uses: actions/upload-artifact@v4
         if: always()

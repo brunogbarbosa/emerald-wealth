@@ -36,7 +36,7 @@ export function cleanCampaign(read: (key: (typeof campaignKeys)[number]) => unkn
   const entries = campaignKeys.flatMap((key) => {
     const value = read(key);
     return typeof value === "string" &&
-      /^[\p{L}\p{M}\d _().\-]{1,120}$/u.test(value) &&
+      /^[\p{L}\p{M}\d _().-]{1,120}$/u.test(value) &&
       !/\d{8,}/.test(value) &&
       !/\d{3}\.\d{3}\.\d{3}-\d{2}/.test(value)
       ? [[key, value]]

@@ -102,6 +102,7 @@ function configureGoogle() {
   if (!window.gtag) {
     window.dataLayer ??= [];
     window.gtag = function () {
+      // eslint-disable-next-line prefer-rest-params -- Google tag queues an Arguments object.
       window.dataLayer?.push(arguments);
     };
     window.gtag("consent", "default", {
@@ -169,7 +170,7 @@ function configureMeta() {
 
   pixelLoaded = true;
   const fbq = ((...args: unknown[]) => {
-    if (fbq.callMethod) fbq.callMethod.apply(fbq, args);
+    if (fbq.callMethod) fbq.callMethod(...args);
     else fbq.queue.push(args);
   }) as Pixel;
   fbq.push = fbq;

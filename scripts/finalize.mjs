@@ -22,6 +22,30 @@ await Promise.all([
   sharp(hero).extract({ left: 340, top: 146, width: 440, height: 440 }).resize(180).png().toFile("dist/media/apple-touch-icon.png"),
 ]);
 
+async function textLayer(value, font, color, left, top) {
+  const input = await sharp({
+    text: { text: '<span foreground="' + color + '">' + value + '</span>', font, rgba: true, dpi: 72 },
+  }).png().toBuffer();
+  return { input, left, top };
+}
+
+const sharePortrait = await sharp(hero)
+  .resize(470, 550, { fit: "cover", position: sharp.strategy.attention })
+  .jpeg({ quality: 85 })
+  .toBuffer();
+const shareLayers = await Promise.all([
+  textLayer("LETÍCIA CRISTINA", "sans bold 20", "#f7f5ed", 48, 48),
+  textLayer("InvestSmart · XP Investimentos", "sans bold 20", "#f7f5ed", 48, 82),
+  textLayer("ASSESSORIA DE INVESTIMENTOS", "sans bold 17", "#d9eeab", 48, 208),
+  textLayer("Seus investimentos", "serif 60", "#f7f5ed", 46, 252),
+  textLayer("precisam de um plano.", "serif italic 56", "#d9eeab", 46, 325),
+  textLayer("Conversa inicial sem compromisso", "sans 25", "#c1cfc3", 49, 477),
+]);
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: "#0e1c16" } })
+  .composite([...shareLayers, { input: sharePortrait, left: 690, top: 40 }])
+  .jpeg({ quality: 86 })
+  .toFile("dist/media/og.jpg");
+
 const template = await readFile("dist/index.html", "utf8");
 const marker = '<div id="root"></div>';
 if (!template.includes(marker)) throw new Error("Não foi encontrado o elemento raiz para pré-renderização.");
