@@ -31,8 +31,14 @@ await Promise.all([
       const image = sharp(portrait).extract(crop).resize(width);
       const path = "dist/media/" + name + "-" + width;
       return [
-        image.clone().avif({ quality: 54 }).toFile(path + ".avif"),
-        image.clone().webp({ quality: 81 }).toFile(path + ".webp"),
+        image
+          .clone()
+          .avif({ quality: 54 })
+          .toFile(path + ".avif"),
+        image
+          .clone()
+          .webp({ quality: 81 })
+          .toFile(path + ".webp"),
       ];
     }),
   ),
