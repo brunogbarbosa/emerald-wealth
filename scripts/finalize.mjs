@@ -48,8 +48,16 @@ await Promise.all([
     const image = sharp("src/assets/wa-" + index + ".png");
     const path = "dist/media/wa-" + index;
     return [
-      image.clone().resize(644).webp({ quality: 85 }).toFile(path + ".webp"),
-      image.clone().resize(360).webp({ quality: 78 }).toFile(path + "-preview.webp"),
+      image
+        .clone()
+        .resize(644)
+        .webp({ quality: 85 })
+        .toFile(path + ".webp"),
+      image
+        .clone()
+        .resize(360)
+        .webp({ quality: 78 })
+        .toFile(path + "-preview.webp"),
     ];
   }),
   sharp(hero)
