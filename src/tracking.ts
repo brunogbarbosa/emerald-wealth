@@ -32,7 +32,10 @@ const ads = validId(import.meta.env.VITE_GOOGLE_ADS_ID, /^AW-\d+$/);
 const adsLabel = validId(import.meta.env.VITE_GOOGLE_ADS_LEAD_LABEL, /^[A-Za-z0-9_-]+$/);
 const pixelId = validId(import.meta.env.VITE_META_PIXEL_ID, /^\d{5,22}$/);
 
-export const consentCategories = { analytics: Boolean(gtm || ga4), marketing: Boolean(gtm || ads || pixelId) };
+export const consentCategories = {
+  analytics: Boolean(gtm || ga4),
+  marketing: Boolean(gtm || ads || pixelId),
+};
 export const hasTracking = consentCategories.analytics || consentCategories.marketing;
 export const denied = { analytics: false, marketing: false };
 
@@ -53,7 +56,9 @@ const confirmedLeads = new Set<string>();
 export function readConsent(): Consent | null {
   try {
     const saved = JSON.parse(localStorage.getItem(consentKey) ?? "null");
-    return saved && typeof saved.analytics === "boolean" && typeof saved.marketing === "boolean" ? saved : null;
+    return saved && typeof saved.analytics === "boolean" && typeof saved.marketing === "boolean"
+      ? saved
+      : null;
   } catch {
     return null;
   }
@@ -147,7 +152,9 @@ function configureGoogle() {
   if (!googleLoaded) {
     googleLoaded = true;
     window.gtag("js", new Date());
-    loadScript("https://www.googletagmanager.com/gtag/js?id=" + (consent.analytics && ga4 ? ga4 : ads));
+    loadScript(
+      "https://www.googletagmanager.com/gtag/js?id=" + (consent.analytics && ga4 ? ga4 : ads),
+    );
   }
   if (consent.analytics && ga4 && !gaPageSent) {
     gaPageSent = true;
@@ -161,7 +168,10 @@ function configureGoogle() {
   }
   if (consent.marketing && ads && !adsConfigured) {
     adsConfigured = true;
-    window.gtag("config", ads, { page_location: pageLocation(), allow_ad_personalization_signals: false });
+    window.gtag("config", ads, {
+      page_location: pageLocation(),
+      allow_ad_personalization_signals: false,
+    });
   }
 }
 
@@ -204,7 +214,10 @@ export function activateConsent(choice: Consent) {
 function removeCookies(pattern: RegExp) {
   const host = window.location.hostname;
   const parts = host.split(".");
-  const domains = ["", ...parts.slice(0, -1).map((_, index) => ";domain=" + parts.slice(index).join("."))];
+  const domains = [
+    "",
+    ...parts.slice(0, -1).map((_, index) => ";domain=" + parts.slice(index).join(".")),
+  ];
   for (const pair of document.cookie.split(";")) {
     const key = pair.trim().split("=")[0];
     if (!pattern.test(key)) continue;
@@ -232,7 +245,11 @@ export function saveConsent(choice: Consent) {
     }
     if (!choice.analytics && !choice.marketing) {
       campaign = {};
-      try { sessionStorage.removeItem(campaignKey); } catch { /* Storage is optional. */ }
+      try {
+        sessionStorage.removeItem(campaignKey);
+      } catch {
+        /* Storage is optional. */
+      }
     }
     window.gtag?.("consent", "update", {
       analytics_storage: choice.analytics ? "granted" : "denied",

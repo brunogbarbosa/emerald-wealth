@@ -45,10 +45,16 @@ describe("lead endpoint", () => {
       keys.push(headers.get("Idempotency-Key") ?? "");
       expect(headers.get("Authorization")).toBe("Bearer fake-token");
       expect(JSON.parse(String(init?.body))).toEqual({
-        id, name: "Dani", phone: "+5524988888888", goal: "revisar", campaign: { utm_source: "meta" },
+        id,
+        name: "Dani",
+        phone: "+5524988888888",
+        goal: "revisar",
+        campaign: { utm_source: "meta" },
       });
       attempts++;
-      return attempts === 1 ? Response.json({ received: false }) : Response.json({ received: true, id });
+      return attempts === 1
+        ? Response.json({ received: false })
+        : Response.json({ received: true, id });
     }) as typeof fetch;
 
     expect((await handler.fetch(request(data))).status).toBe(502);

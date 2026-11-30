@@ -62,7 +62,9 @@ function MobileContact() {
 export default function App() {
   return (
     <>
-      <a className="skip-link" href="#conteudo">Ir para o conteúdo</a>
+      <a className="skip-link" href="#conteudo">
+        Ir para o conteúdo
+      </a>
       <header className="site-header">
         <div className="container header-inner">
           <div className="wordmark">
@@ -78,7 +80,9 @@ export default function App() {
           <div className="container hero-grid">
             <div className="hero-copy">
               <p className="eyebrow">Assessoria de investimentos</p>
-              <h1 id="hero-title">Seus investimentos precisam de <em>um plano.</em></h1>
+              <h1 id="hero-title">
+                Seus investimentos precisam de <em>um plano.</em>
+              </h1>
               <p className="hero-intro">
                 Converse com Letícia Cristina para alinhar sua carteira aos seus objetivos e
                 entender quais decisões fazem sentido para o seu momento.
@@ -93,20 +97,42 @@ export default function App() {
               <picture>
                 {!import.meta.env.DEV && (
                   <>
-                    <source type="image/avif" srcSet="/media/leticia-hero-480.avif 480w, /media/leticia-hero-760.avif 760w, /media/leticia-hero-1066.avif 1066w" sizes="(min-width: 1280px) 510px, (min-width: 768px) 43vw, calc(100vw - 40px)" />
-                    <source type="image/webp" srcSet="/media/leticia-hero-480.webp 480w, /media/leticia-hero-760.webp 760w, /media/leticia-hero-1066.webp 1066w" sizes="(min-width: 1280px) 510px, (min-width: 768px) 43vw, calc(100vw - 40px)" />
+                    <source
+                      type="image/avif"
+                      srcSet="/media/leticia-hero-480.avif 480w, /media/leticia-hero-760.avif 760w, /media/leticia-hero-1066.avif 1066w"
+                      sizes="(min-width: 1280px) 510px, (min-width: 768px) 43vw, calc(100vw - 40px)"
+                    />
+                    <source
+                      type="image/webp"
+                      srcSet="/media/leticia-hero-480.webp 480w, /media/leticia-hero-760.webp 760w, /media/leticia-hero-1066.webp 1066w"
+                      sizes="(min-width: 1280px) 510px, (min-width: 768px) 43vw, calc(100vw - 40px)"
+                    />
                   </>
                 )}
-                <img src="/leticia-2.png" alt="Retrato de Letícia Cristina" width="1066" height="1600" fetchPriority="high" />
+                <img
+                  src="/leticia-2.png"
+                  alt="Retrato de Letícia Cristina"
+                  width="1066"
+                  height="1600"
+                  fetchPriority="high"
+                />
               </picture>
-              <figcaption><span>Letícia Cristina</span>Assessora de investimentos</figcaption>
+              <figcaption>
+                <span>Letícia Cristina</span>Assessora de investimentos
+              </figcaption>
             </figure>
           </div>
           <div className="hero-credentials">
             <ul className="container">
-              <li><BadgeCheck size={19} aria-hidden="true" /> Certificação ANCORD</li>
-              <li><ShieldCheck size={19} aria-hidden="true" /> Registro na CVM</li>
-              <li><MapPin size={19} aria-hidden="true" /> Online e em Volta Redonda, RJ</li>
+              <li>
+                <BadgeCheck size={19} aria-hidden="true" /> Certificação ANCORD
+              </li>
+              <li>
+                <ShieldCheck size={19} aria-hidden="true" /> Registro na CVM
+              </li>
+              <li>
+                <MapPin size={19} aria-hidden="true" /> Online e em Volta Redonda, RJ
+              </li>
             </ul>
           </div>
         </section>
@@ -115,7 +141,9 @@ export default function App() {
           <div className="container problem-grid">
             <div>
               <p className="eyebrow">O seu momento</p>
-              <h2 id="problema">Sua carteira acompanha <em>os seus planos?</em></h2>
+              <h2 id="problema">
+                Sua carteira acompanha <em>os seus planos?</em>
+              </h2>
             </div>
             <ul className="concerns">
               {concerns.map(({ title, text }) => (
@@ -135,7 +163,9 @@ export default function App() {
           <div className="container">
             <div className="section-intro">
               <p className="eyebrow">O que a assessoria muda</p>
-              <h2 id="solucao">Entenda suas opções. <em>Decida com clareza.</em></h2>
+              <h2 id="solucao">
+                Entenda suas opções. <em>Decida com clareza.</em>
+              </h2>
               <p>
                 A assessoria conecta o planejamento do seu patrimônio às alternativas da XP,
                 considerando seus objetivos, prazos e perfil de investidor.
@@ -161,7 +191,11 @@ export default function App() {
             <figure className="about-portrait">
               <img
                 src={import.meta.env.DEV ? "/leticia-1.png" : "/media/leticia-assessora-800.webp"}
-                srcSet={import.meta.env.DEV ? undefined : "/media/leticia-assessora-480.webp 480w, /media/leticia-assessora-800.webp 800w"}
+                srcSet={
+                  import.meta.env.DEV
+                    ? undefined
+                    : "/media/leticia-assessora-480.webp 480w, /media/leticia-assessora-800.webp 800w"
+                }
                 sizes="(min-width: 1000px) 430px, (min-width: 768px) 40vw, calc(100vw - 40px)"
                 alt="Letícia Cristina no seu retrato profissional"
                 width="800"
@@ -177,13 +211,18 @@ export default function App() {
                 A assessoria começa pelas suas perguntas e pelo que você quer construir.
               </p>
               <p>
-                Letícia atua pela InvestSmart, escritório contratado pela XP Investimentos.
-                O atendimento parte do seu momento e segue com explicações sobre as alternativas
+                Letícia atua pela InvestSmart, escritório contratado pela XP Investimentos. O
+                atendimento parte do seu momento e segue com explicações sobre as alternativas
                 disponíveis, seus riscos e os próximos passos.
               </p>
               <ul className="about-details">
-                <li><BadgeCheck size={19} aria-hidden="true" /> Certificação ANCORD e registro na CVM</li>
-                <li><MapPin size={19} aria-hidden="true" /> Presencial em Volta Redonda e online em todo o Brasil</li>
+                <li>
+                  <BadgeCheck size={19} aria-hidden="true" /> Certificação ANCORD e registro na CVM
+                </li>
+                <li>
+                  <MapPin size={19} aria-hidden="true" /> Presencial em Volta Redonda e online em
+                  todo o Brasil
+                </li>
               </ul>
             </div>
           </div>
@@ -193,16 +232,33 @@ export default function App() {
           <div className="container">
             <div className="section-intro">
               <p className="eyebrow">Mensagens de clientes</p>
-              <h2 id="depoimentos">O que clientes dizem <em>sobre o atendimento.</em></h2>
+              <h2 id="depoimentos">
+                O que clientes dizem <em>sobre o atendimento.</em>
+              </h2>
             </div>
             <div className="testimonials">
               {testimonials.map(({ quote, image, width, height, alt }) => (
                 <article className="testimonial" key={image}>
-                  <span className="quote-mark" aria-hidden="true">“</span>
+                  <span className="quote-mark" aria-hidden="true">
+                    “
+                  </span>
                   <blockquote>{quote}</blockquote>
                   <details className="original-message">
-                    <summary>Ver mensagem no WhatsApp <Plus size={16} aria-hidden="true" /></summary>
-                    <img src={import.meta.env.DEV ? "/src/assets/" + image + ".png" : "/media/" + image + ".webp"} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+                    <summary>
+                      Ver mensagem no WhatsApp <Plus size={16} aria-hidden="true" />
+                    </summary>
+                    <img
+                      src={
+                        import.meta.env.DEV
+                          ? "/src/assets/" + image + ".png"
+                          : "/media/" + image + ".webp"
+                      }
+                      alt={alt}
+                      width={width}
+                      height={height}
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </details>
                 </article>
               ))}
@@ -214,10 +270,12 @@ export default function App() {
           <div className="container process">
             <div className="section-intro">
               <p className="eyebrow">Como funciona</p>
-              <h2 id="passos">O primeiro passo <em>é uma conversa.</em></h2>
+              <h2 id="passos">
+                O primeiro passo <em>é uma conversa.</em>
+              </h2>
               <p>
-                Traga a dúvida que está adiando sua próxima decisão. A conversa inicial é
-                sem compromisso e ajuda você a saber o que vale olhar primeiro.
+                Traga a dúvida que está adiando sua próxima decisão. A conversa inicial é sem
+                compromisso e ajuda você a saber o que vale olhar primeiro.
               </p>
             </div>
             <ol className="steps">
@@ -237,12 +295,17 @@ export default function App() {
           <div className="container faq-grid">
             <div>
               <p className="eyebrow">Perguntas frequentes</p>
-              <h2 id="perguntas">O que saber <em>antes de conversar.</em></h2>
+              <h2 id="perguntas">
+                O que saber <em>antes de conversar.</em>
+              </h2>
             </div>
             <div className="faq">
               {questions.map(({ title, text }) => (
                 <details key={title} name="faq">
-                  <summary>{title}<Plus size={20} aria-hidden="true" /></summary>
+                  <summary>
+                    {title}
+                    <Plus size={20} aria-hidden="true" />
+                  </summary>
                   <p>{text}</p>
                 </details>
               ))}
@@ -250,14 +313,24 @@ export default function App() {
           </div>
         </section>
 
-        <section id="contato" className="section section--forest contact" aria-labelledby="contato-titulo">
+        <section
+          id="contato"
+          className="section section--forest contact"
+          aria-labelledby="contato-titulo"
+        >
           <div className="container contact-grid">
             <div className="contact-copy">
               <p className="eyebrow">Conversa inicial sem compromisso</p>
-              <h2 id="contato-titulo">Qual é o seu próximo <em>passo como investidor?</em></h2>
-              <p>Conte seu objetivo à Letícia e entenda como a assessoria pode ajudar na sua próxima decisão.</p>
+              <h2 id="contato-titulo">
+                Qual é o seu próximo <em>passo como investidor?</em>
+              </h2>
+              <p>
+                Conte seu objetivo à Letícia e entenda como a assessoria pode ajudar na sua próxima
+                decisão.
+              </p>
               <WhatsAppLink position="contact_direct" className="text-link">
-                <MessageCircle size={18} aria-hidden="true" /> Já quer conversar? Abra o WhatsApp <ArrowUpRight size={15} aria-hidden="true" />
+                <MessageCircle size={18} aria-hidden="true" /> Já quer conversar? Abra o WhatsApp{" "}
+                <ArrowUpRight size={15} aria-hidden="true" />
               </WhatsAppLink>
             </div>
             <LeadForm />
@@ -272,8 +345,9 @@ export default function App() {
             <strong>InvestSmart · XP Investimentos</strong>
           </div>
           <p>
-            Assessoria prestada pela InvestSmart, escritório contratado pela XP Investimentos CCTVM S.A.
-            Investimentos envolvem riscos. Rentabilidade passada não garante rentabilidade futura.
+            Assessoria prestada pela InvestSmart, escritório contratado pela XP Investimentos CCTVM
+            S.A. Investimentos envolvem riscos. Rentabilidade passada não garante rentabilidade
+            futura.
             <br />
             Ouvidoria XP Investimentos <a href="tel:08007223730">0800 722 3730</a>
           </p>
