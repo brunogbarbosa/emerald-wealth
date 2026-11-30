@@ -105,6 +105,9 @@ function ClientStories() {
   const [active, setActive] = useState(0);
   const message = useRef<HTMLDialogElement>(null);
   const { quote, image, width, height, alt } = testimonials[active];
+  const source = import.meta.env.DEV
+    ? "/src/assets/" + image + ".png"
+    : "/media/" + image + ".webp";
 
   return (
     <div className="testimonials" data-reveal>
@@ -142,7 +145,7 @@ function ClientStories() {
         >
           <img
             key={image}
-            src={import.meta.env.DEV ? "/src/assets/" + image + ".png" : "/media/" + image + ".webp"}
+            src={source}
             alt={alt}
             width={width}
             height={height}
@@ -155,12 +158,16 @@ function ClientStories() {
       <dialog className="message-dialog" ref={message} aria-labelledby="message-title">
         <div className="message-dialog-header">
           <h2 id="message-title">Mensagem original</h2>
-          <button type="button" aria-label="Fechar mensagem" onClick={() => message.current?.close()}>
+          <button
+            type="button"
+            aria-label="Fechar mensagem"
+            onClick={() => message.current?.close()}
+          >
             <X size={22} aria-hidden="true" />
           </button>
         </div>
         <img
-          src={import.meta.env.DEV ? "/src/assets/" + image + ".png" : "/media/" + image + ".webp"}
+          src={source}
           alt={alt}
           width={width}
           height={height}
