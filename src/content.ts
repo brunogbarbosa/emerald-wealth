@@ -57,16 +57,16 @@ export const testimonials = [
 
 export const steps = [
   {
-    title: "Conte o que você quer resolver",
-    text: "Informe seu primeiro nome e escolha a prioridade que melhor descreve seu momento.",
+    title: "Escolha sua prioridade",
+    text: "Informe seu nome e diga se quer começar, rever a carteira, planejar um objetivo ou diversificar.",
   },
   {
-    title: "Converse com a Letícia",
-    text: "Na conversa inicial, vocês falam dos seus planos, dos prazos e de como você investe hoje.",
+    title: "Conte seu momento à Letícia",
+    text: "Na primeira conversa, vocês falam sobre seus planos, os prazos e como você investe hoje.",
   },
   {
-    title: "Decida como seguir",
-    text: "Entenda como funciona a assessoria e avalie se o acompanhamento faz sentido para você.",
+    title: "Entenda suas opções",
+    text: "Veja o que vale avaliar primeiro e decida se quer seguir com a assessoria.",
   },
 ];
 

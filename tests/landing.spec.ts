@@ -47,6 +47,13 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     await expect(page.locator(".mobile-contact")).toBeVisible();
   }
 
+  const process = page.locator(".process");
+  await expect(process.locator("h2")).toHaveCSS("font-weight", "650");
+  await expect(process.locator("h3").first()).toHaveCSS("font-family", /Inter/);
+  if (!campaignMode && ["desktop", "mobile"].includes(info.project.name)) {
+    await process.screenshot({ path: "qa/" + info.project.name + "-process.png" });
+  }
+
   const faq = page.getByText("O atendimento pode ser online?", { exact: true });
   await faq.focus();
   await page.keyboard.press("Enter");

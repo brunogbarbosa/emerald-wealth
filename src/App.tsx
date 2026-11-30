@@ -100,8 +100,8 @@ export default function App() {
                   <em>nossa prioridade.</em>
                 </h1>
                 <p className="hero-intro">
-                  Assessoria personalizada para alinhar seus investimentos aos seus objetivos, com
-                  Letícia Cristina e a estrutura da InvestSmart, vinculada à XP.
+                  Quer começar a investir ou rever sua carteira? Converse com Letícia Cristina sobre
+                  seus objetivos, prazos e o que vale avaliar agora.
                 </p>
                 <div className="hero-action">
                   <ContactLink />
@@ -286,11 +286,11 @@ export default function App() {
             <div className="section-intro">
               <p className="eyebrow">Como funciona</p>
               <h2 id="passos">
-                O primeiro passo <em>é uma conversa.</em>
+                O que esperar da <em>primeira conversa</em>
               </h2>
               <p>
-                Traga a dúvida que está adiando sua próxima decisão. A conversa inicial é sem
-                compromisso e ajuda você a saber o que vale olhar primeiro.
+                Traga uma dúvida, um objetivo ou a carteira que já tem. A Letícia explica como
+                funciona o acompanhamento e o que faz sentido avaliar primeiro.
               </p>
             </div>
             <ol className="steps">
@@ -337,11 +337,10 @@ export default function App() {
             <div className="contact-copy">
               <p className="eyebrow">Conversa inicial sem compromisso</p>
               <h2 id="contato-titulo">
-                Qual é o seu <em>próximo passo?</em>
+                Converse com a <em>Letícia</em>
               </h2>
               <p>
-                Conte seu objetivo à Letícia e entenda como a assessoria pode ajudar na sua próxima
-                decisão.
+                Escolha o que você quer resolver. Assim, a conversa começa pela sua prioridade.
               </p>
             </div>
             <div className="contact-form">
