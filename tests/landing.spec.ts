@@ -230,3 +230,38 @@ test("direct tags abstain until consent and deduplicate each conversion", async 
   ]);
   expect(JSON.stringify(queues)).not.toMatch(/Dani|988888888/);
 });
+
+test("preserves the original typography and fits the mobile opening at narrow widths", async ({
+  page,
+}, info) => {
+  test.skip(campaignMode || directMode || !["mobile", "webkit"].includes(info.project.name));
+
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  const heading = page.locator("#hero-title");
+  const longWord = page.locator(".hero-title-main span").last();
+  const cta = page.locator(".hero-action .button");
+  const portrait = page.locator(".hero-portrait");
+
+  await expect(heading).toHaveCSS("font-family", /Syne/);
+  await expect(longWord).toHaveText("patrimônio,");
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 568 });
+    const titleBox = await longWord.evaluate((line) => {
+      const word = document.createRange();
+      word.selectNodeContents(line);
+      const { left, right } = word.getBoundingClientRect();
+      return { left, right };
+    });
+    expect(titleBox.left).toBeGreaterThanOrEqual(0);
+    expect(titleBox.right).toBeLessThanOrEqual(width - 12);
+    await expect(cta).toBeInViewport({ ratio: 1 });
+    await expect(portrait).toBeInViewport({ ratio: 0.35 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    if (width === 320) {
+      await page.screenshot({ path: "qa/" + info.project.name + "-320.png", scale: "css" });
+    }
+  }
+});
