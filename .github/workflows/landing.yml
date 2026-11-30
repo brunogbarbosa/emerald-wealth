@@ -48,6 +48,15 @@ jobs:
           path: |
             qa/
             test-results/
+            !qa/pagina-*.png
+            !qa/lighthouse/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-e-lighthouse
+          path: |
+            qa/pagina-*.png
+            qa/lighthouse/
       - name: Verificar GTM, consentimento e intenção de contato
         env:
           VITE_TRACKING_PRIVACY_REVIEWED: "true"
