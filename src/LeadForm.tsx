@@ -220,7 +220,7 @@ export function LeadForm() {
             ? "Enviando…"
             : webhookMode
               ? "Pedir contato"
-              : "Continuar no WhatsApp"}
+              : "Ir ao WhatsApp"}
           {webhookMode ? (
             <ArrowUpRight size={18} aria-hidden="true" />
           ) : (

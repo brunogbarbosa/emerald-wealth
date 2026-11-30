@@ -72,9 +72,10 @@ section[id], #privacidade, #conteudo { scroll-margin-top: var(--anchor-offset); 
   padding: 12px 16px;
   color: var(--void);
   background: var(--white);
-  transform: translateY(-160%);
+  opacity: 0;
+  pointer-events: none;
 }
-.skip-link:focus { transform: translateY(0); }
+.skip-link:focus { opacity: 1; pointer-events: auto; }
 
 .site-header {
   background: var(--void);
@@ -103,7 +104,7 @@ section[id], #privacidade, #conteudo { scroll-margin-top: var(--anchor-offset); 
   text-transform: uppercase;
 }
 .wordmark-copy span { font-weight: 650; }
-.wordmark-copy strong { color: var(--muted); font-weight: 650; }
+.wordmark-copy strong { color: var(--muted); font-weight: 650; white-space: nowrap; }
 
 .button {
   min-height: 48px;

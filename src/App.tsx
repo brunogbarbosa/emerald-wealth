@@ -33,7 +33,7 @@ function Wordmark() {
 function ContactLink({ className = "button button--primary" }: { className?: string }) {
   return (
     <a className={className} href="#contato">
-      Conversar com a Letícia <ArrowUpRight aria-hidden="true" size={18} />
+      Agendar conversa <ArrowUpRight aria-hidden="true" size={18} />
     </a>
   );
 }
@@ -337,7 +337,7 @@ export default function App() {
             <div className="contact-copy">
               <p className="eyebrow">Conversa inicial sem compromisso</p>
               <h2 id="contato-titulo">
-                Qual é o seu próximo <em>passo como investidor?</em>
+                Qual é o seu <em>próximo passo?</em>
               </h2>
               <p>
                 Conte seu objetivo à Letícia e entenda como a assessoria pode ajudar na sua próxima

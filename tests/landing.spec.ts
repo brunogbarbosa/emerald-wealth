@@ -32,7 +32,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   await page.screenshot({ path: "qa/" + info.project.name + "-hero.png", animations: "disabled" });
 
   await page
-    .getByRole("link", { name: "Conversar com a Letícia" })
+    .getByRole("link", { name: "Agendar conversa" })
     .filter({ visible: true })
     .first()
     .click();
@@ -87,11 +87,11 @@ test("default handoff validates input and prepares an editable WhatsApp message"
   });
   await page.goto("/?utm_source=meta&utm_campaign=revisao");
   const form = page.getByRole("form", { name: "Solicite uma conversa" });
-  await form.getByRole("button", { name: "Continuar no WhatsApp" }).click();
+  await form.getByRole("button", { name: "Ir ao WhatsApp" }).click();
   await expect(page.locator("#lead-name:invalid")).toHaveCount(1);
   await form.getByLabel("Seu primeiro nome").fill("Dani");
   await form.getByLabel("O que você quer resolver?").selectOption("revisar");
-  await form.getByRole("button", { name: "Continuar no WhatsApp" }).click();
+  await form.getByRole("button", { name: "Ir ao WhatsApp" }).click();
   await expect(page.getByRole("heading", { name: "Sua mensagem está pronta." })).toBeFocused();
   await expect.poll(() => requests.length).toBe(1);
   const link = new URL(requests[0]);
