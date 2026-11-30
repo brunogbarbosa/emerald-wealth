@@ -1,0 +1,28 @@
+name: Preparar fonte do monograma
+
+on:
+  push:
+    branches: [rebuild/captacao-whatsapp]
+    paths: ['.github/workflows/prepare-wordmark.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  subset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/font-tools"
+          "$RUNNER_TEMP/font-tools/bin/pip" install fonttools brotli
+          mkdir -p "$RUNNER_TEMP/wordmark"
+          "$RUNNER_TEMP/font-tools/bin/pyftsubset" node_modules/@fontsource-variable/syne/files/syne-latin-wght-normal.woff2 --unicodes=U+0043,U+004C,U+00B7 --flavor=woff2 --output-file="$RUNNER_TEMP/wordmark/syne-monogram.woff2"
+          cp node_modules/@fontsource-variable/syne/LICENSE "$RUNNER_TEMP/wordmark/OFL-Syne.txt"
+          wc -c "$RUNNER_TEMP/wordmark/syne-monogram.woff2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monogram-font
+          path: ${{ runner.temp }}/wordmark/
