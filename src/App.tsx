@@ -339,9 +339,7 @@ export default function App() {
               <h2 id="contato-titulo">
                 Converse com a <em>Letícia</em>
               </h2>
-              <p>
-                Escolha o que você quer resolver. Assim, a conversa começa pela sua prioridade.
-              </p>
+              <p>Escolha o que você quer resolver. Assim, a conversa começa pela sua prioridade.</p>
             </div>
             <div className="contact-form">
               <LeadForm />
