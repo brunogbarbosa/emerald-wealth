@@ -50,6 +50,9 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   const process = page.locator(".process");
   await expect(process.locator("h2")).toHaveCSS("font-weight", "650");
   await expect(process.locator("h3").first()).toHaveCSS("font-family", /Inter/);
+  if (["desktop", "firefox"].includes(info.project.name)) {
+    await expect(process.locator("h2")).toHaveCSS("grid-column-start", "1");
+  }
   if (!campaignMode && ["desktop", "mobile"].includes(info.project.name)) {
     await process.screenshot({ path: "qa/" + info.project.name + "-process.png" });
   }
