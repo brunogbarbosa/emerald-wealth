@@ -11,8 +11,8 @@ export function PrivacyControls() {
         </p>
         {hasTracking && (
           <p>
-            Com sua autorização, Google ou Meta recebem informações de campanha para medir visitas
-            e cliques. Você pode rever sua escolha em Preferências de cookies.
+            Com sua autorização, Google ou Meta recebem informações de campanha para medir visitas e
+            cliques. Você pode rever sua escolha em Preferências de cookies.
           </p>
         )}
         <p>Para pedir acesso, correção ou exclusão de dados, fale com a Letícia pelo WhatsApp.</p>
@@ -31,11 +31,7 @@ export function PrivacyControls() {
               <button className="button button--consent" type="button" data-consent-action="deny">
                 Só essenciais
               </button>
-              <button
-                className="button button--consent"
-                type="button"
-                data-consent-action="accept"
-              >
+              <button className="button button--consent" type="button" data-consent-action="accept">
                 Aceitar opcionais
               </button>
               <button className="text-link" type="button" data-consent-action="custom">
