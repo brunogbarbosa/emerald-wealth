@@ -100,7 +100,6 @@ function MobileContact() {
   ) : null;
 }
 
-
 function ClientStories() {
   const [active, setActive] = useState(0);
   const { quote, image, width, height, alt } = testimonials[active];
@@ -109,7 +108,9 @@ function ClientStories() {
     <div className="testimonials" data-reveal>
       <div className="testimonial-copy">
         <h2 id="depoimentos">O que os clientes dizem</h2>
-        <blockquote aria-live="polite" aria-atomic="true">“{quote}”</blockquote>
+        <blockquote aria-live="polite" aria-atomic="true">
+          “{quote}”
+        </blockquote>
         <div className="story-controls" aria-label="Escolher depoimento">
           <button
             type="button"
@@ -176,7 +177,9 @@ export default function App() {
             <div className="hero-copy">
               <p className="eyebrow">Assessoria de investimentos</p>
               <h1 id="hero-title">
-                Seus investimentos,<br /><em>com um plano.</em>
+                Seus investimentos,
+                <br />
+                <em>com um plano.</em>
               </h1>
               <p className="hero-intro">
                 Orientação para começar a investir ou revisar sua carteira com Letícia Cristina,
@@ -205,7 +208,11 @@ export default function App() {
                   </>
                 )}
                 <img
-                  src={import.meta.env.DEV ? "/src/assets/leticia-hero-original.png" : "/media/leticia-retrato-760.webp"}
+                  src={
+                    import.meta.env.DEV
+                      ? "/src/assets/leticia-hero-original.png"
+                      : "/media/leticia-retrato-760.webp"
+                  }
                   alt="Letícia Cristina, assessora de investimentos"
                   width="1024"
                   height="1536"
@@ -301,13 +308,19 @@ export default function App() {
           <div className="container decision-grid">
             <div className="conversation-panel closing-contact process" data-reveal>
               <p className="eyebrow">Conversa inicial sem compromisso</p>
-              <h2 id="fechamento">Seu próximo passo<br />começa aqui.</h2>
+              <h2 id="fechamento">
+                Seu próximo passo
+                <br />
+                começa aqui.
+              </h2>
               <ol className="steps" aria-label="Como é a primeira conversa">
                 {steps.map(({ title }, index) => {
                   const Icon = stepIcons[index];
                   return (
                     <li key={title}>
-                      <span className="step-icon"><Icon size={22} aria-hidden="true" /></span>
+                      <span className="step-icon">
+                        <Icon size={22} aria-hidden="true" />
+                      </span>
                       <h3>{title}</h3>
                     </li>
                   );

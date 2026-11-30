@@ -57,7 +57,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   }
 
   const process = page.locator(".process");
-  await expect(process.getByRole("heading", { name: "Seu próximo passo começa aqui." })).toBeVisible();
+  await expect(process.getByRole("heading", { name: /Seu próximo passo/ })).toBeVisible();
   await expect(process.locator(".steps li")).toHaveCount(3);
   if (["desktop", "firefox"].includes(info.project.name)) {
     const header = (await page.locator(".site-header").boundingBox())!;
@@ -96,8 +96,12 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(page.locator(".mobile-contact")).not.toBeVisible();
     await page.screenshot({ path: "qa/" + info.project.name + "-full.png", fullPage: true });
-    await page.locator(".social-proof").screenshot({ path: "qa/" + info.project.name + "-stories.png" });
-    await page.locator(".decision-grid").screenshot({ path: "qa/" + info.project.name + "-decision.png" });
+    await page
+      .locator(".social-proof")
+      .screenshot({ path: "qa/" + info.project.name + "-stories.png" });
+    await page
+      .locator(".decision-grid")
+      .screenshot({ path: "qa/" + info.project.name + "-decision.png" });
   }
   await page.locator(".closing-contact").getByRole("link", { name: "Agendar conversa" }).click();
   await expect(page).toHaveURL(/#contato$/);

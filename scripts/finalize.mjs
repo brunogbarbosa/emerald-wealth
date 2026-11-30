@@ -19,9 +19,7 @@ const portrait = await sharp(rgb)
 if ((await sharp(portrait).stats()).isOpaque) {
   throw new Error("A máscara do retrato precisa produzir transparência.");
 }
-const variants = [
-  { name: "leticia-retrato", widths: [480, 760, 1024] },
-];
+const variants = [{ name: "leticia-retrato", widths: [480, 760, 1024] }];
 
 await Promise.all([
   ...variants.flatMap(({ name, widths }) =>
