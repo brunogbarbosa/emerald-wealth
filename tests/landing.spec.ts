@@ -292,7 +292,7 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
 });
 
 test("reveals sections on scroll and respects reduced motion", async ({ page }, info) => {
-  test.skip(campaignMode || directMode || info.project.name !== "desktop");
+  test.skip(campaignMode || directMode || !["desktop", "mobile"].includes(info.project.name));
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
