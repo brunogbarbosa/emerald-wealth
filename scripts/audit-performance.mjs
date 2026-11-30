@@ -52,6 +52,7 @@ for (const device of ["mobile", "desktop"]) {
       const { audits, categories } = JSON.parse(await readFile(path, "utf8"));
       const diagnostics = audits.diagnostics.details.items[0];
       const requests = audits["network-requests"].details.items;
+      const origin = "http://127.0.0.1:" + ports[variant];
       const metrics = Object.fromEntries(
         Object.entries(auditKeys).map(([label, key]) => [label, audits[key].numericValue]),
       );
@@ -65,8 +66,7 @@ for (const device of ["mobile", "desktop"]) {
         fontBytes: requests
           .filter((request) => request.resourceType === "Font")
           .reduce((total, request) => total + request.transferSize, 0),
-        thirdPartyRequests: requests.filter((request) => !request.url.startsWith("http://127.0.0.1"))
-          .length,
+        thirdPartyRequests: requests.filter((request) => !request.url.startsWith(origin)).length,
         unusedJS: audits["unused-javascript"]?.details?.overallSavingsBytes ?? 0,
         unusedCSS: audits["unused-css-rules"]?.details?.overallSavingsBytes ?? 0,
       };
