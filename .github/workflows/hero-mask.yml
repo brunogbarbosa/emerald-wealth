@@ -1,0 +1,38 @@
+name: Preparar máscara do retrato
+
+on:
+  push:
+    branches: [rebuild/referencia]
+
+permissions:
+  contents: read
+
+jobs:
+  mask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "rembg[cpu]==2.0.88"
+      - name: Extrair somente a máscara alfa
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          from rembg import new_session, remove
+
+          photo = Image.open("src/assets/leticia-hero-original.png").convert("RGB")
+          mask = remove(photo, session=new_session("birefnet-portrait"), only_mask=True).convert("L")
+          mask = mask.point([max(0, min(255, round((value - 10) * 255 / 230))) for value in range(256)])
+          assert mask.size == photo.size
+          assert mask.getpixel((0, 0)) == 0 and mask.getpixel((525, 438)) == 255
+          mask.save("hero-alpha.png", optimize=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hero-alpha
+          path: hero-alpha.png
