@@ -257,11 +257,7 @@ h3 { font-size: clamp(1.05rem, 2vw, 1.23rem); font-weight: 750; line-height: 1.2
 }
 .hero-credentials svg { flex: none; color: var(--emerald); }
 
-.section {
-  padding-block: clamp(43px, 7.5vw, 105px);
-  content-visibility: auto;
-  contain-intrinsic-block-size: auto 27rem;
-}
+.section { padding-block: clamp(43px, 7.5vw, 105px); }
 .section--base { background: var(--void); }
 .section--surface { background: var(--surface); border-block: 1px solid var(--line); }
 .section--deep { background: var(--deep); }
