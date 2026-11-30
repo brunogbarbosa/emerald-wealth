@@ -1,12 +1,13 @@
 name: Validação da landing page
 
-on: [push, pull_request]
+on: [push, pull_request, deployment_status]
 
 permissions:
   contents: read
 
 jobs:
   landing:
+    if: github.event_name != 'deployment_status'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -17,12 +18,12 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
-      - name: Lint da landing page
-        run: bunx eslint src/App.tsx src/LeadForm.tsx src/PrivacyControls.tsx src/content.ts src/tracking.ts src/main.tsx src/entry-server.tsx api shared tests scripts playwright.config.ts
-      - name: Lint completo do repositório
-        continue-on-error: true
-        run: bun run lint
+      - run: bun run lint
       - run: bun test tests/lead.test.ts
+      - name: Verificar imports da função no Node.js
+        run: |
+          bunx tsc --target es2022 --module nodenext --strict --skipLibCheck --outDir dist-ssr api/lead.ts
+          node --input-type=module -e 'const {default: handler} = await import("./dist-ssr/api/lead.js"); const response = await handler.fetch(new Request("https://example.test/api/lead")); if (response.status !== 405) process.exit(1);'
       - run: bun run build
       - run: bunx playwright install --with-deps chromium firefox webkit
       - name: Verificar navegação e WhatsApp
@@ -67,3 +68,22 @@ jobs:
         run: |
           bun run build
           bunx playwright test --project=desktop --grep="direct tags"
+
+  production:
+    if: github.event_name == 'deployment_status' && github.event.deployment.environment == 'Production' && github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verificar página e função publicadas na Vercel
+        env:
+          SITE: https://leticiacristina.vercel.app
+        run: |
+          curl -fsS "$SITE/" -o "$RUNNER_TEMP/landing.html"
+          grep -Fq 'id="hero-title"' "$RUNNER_TEMP/landing.html"
+          curl -fsSI "$SITE/media/leticia-hero-760.avif" | grep -iq '^content-type: image/avif'
+          status=$(curl -sS -o "$RUNNER_TEMP/lead.json" -w '%{http_code}' "$SITE/api/lead")
+          test "$status" = 405
+          jq -e '.error == "method_not_allowed"' "$RUNNER_TEMP/lead.json"
+          status=$(curl -sS -o "$RUNNER_TEMP/lead.json" -w '%{http_code}' -H "Origin: $SITE" -H 'Content-Type: application/json' --data '{}' "$SITE/api/lead")
+          test "$status" = 422
+          jq -e '.error == "invalid_data"' "$RUNNER_TEMP/lead.json"
