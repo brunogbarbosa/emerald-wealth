@@ -445,8 +445,8 @@ export default function App() {
               <p className="eyebrow">Conversa inicial sem compromisso</p>
               <h2 id="fechamento">Seu próximo passo começa com uma conversa.</h2>
               <p>
-                Conte comigo para avaliar as possibilidades para seus investimentos de acordo
-                com o que você quer alcançar.
+                Conte comigo para avaliar as possibilidades para seus investimentos de acordo com o
+                que você quer alcançar.
               </p>
               <div className="contact-actions">
                 <ContactLink position="closing" />

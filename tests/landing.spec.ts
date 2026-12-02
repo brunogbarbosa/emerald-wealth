@@ -242,10 +242,7 @@ test("consent gates analytics and events contain only generic interactions", asy
   await page.getByRole("button", { name: "Salvar preferências" }).click();
   await expect.poll(() => scriptRequests).toBe(1);
   await page.getByRole("link", { name: "Quero entender minhas possibilidades" }).click();
-  await page
-    .getByRole("form")
-    .getByRole("button", { name: "Quero falar com a Letícia" })
-    .click();
+  await page.getByRole("form").getByRole("button", { name: "Quero falar com a Letícia" }).click();
   await page.getByLabel("Seu nome").fill("Ana Júlia");
   await page.locator("#lead-goal").selectOption("revisar");
   await page.locator("#lead-range").selectOption("300k_under_500k");
@@ -307,9 +304,7 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
     await document.fonts.ready;
   });
   const heading = page.locator("#hero-title");
-  const cta = page
-    .getByRole("form")
-    .getByRole("button", { name: "Quero falar com a Letícia" });
+  const cta = page.getByRole("form").getByRole("button", { name: "Quero falar com a Letícia" });
   const portrait = page.locator(".hero-portrait");
   await expect(heading).toHaveCSS("font-family", /Inter/);
   const quickContact = page.locator(".header-action");

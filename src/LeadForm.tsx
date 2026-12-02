@@ -137,7 +137,9 @@ export function LeadForm({
       }}
     >
       <h2 id="lead-title">Vamos conversar sobre seus investimentos?</h2>
-      <p id="lead-description">Conte um pouco sobre seu momento para conversar comigo pelo WhatsApp.</p>
+      <p id="lead-description">
+        Conte um pouco sobre seu momento para conversar comigo pelo WhatsApp.
+      </p>
       <div className="field field--name">
         <label htmlFor="lead-name">Seu nome</label>
         <div className="field-select">
