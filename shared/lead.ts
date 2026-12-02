@@ -61,7 +61,7 @@ export function cleanCampaign(read: (key: (typeof campaignKeys)[number]) => unkn
 }
 
 export function whatsappLink(details?: { name: string; goal: Goal; range: InvestmentRange }) {
-  let message = "Olá, Letícia! Gostaria de conversar sobre assessoria de investimentos.";
+  let message = "Olá, Letícia! Gostaria de conversar com você sobre meus investimentos.";
   if (details) {
     const { name, goal, range } = details;
     const investment =
@@ -70,11 +70,10 @@ export function whatsappLink(details?: { name: string; goal: Goal; range: Invest
         : "Valor disponível ou previsto para investimento: " + investmentRanges[range];
     message = [
       "Olá, Letícia! Tudo bem?",
-      "Conheci seu trabalho pelo site e gostaria de entender como funciona a assessoria de investimentos.",
+      "Conheci seu trabalho pelo site e gostaria da sua orientação sobre meus investimentos.",
       "Meu nome: " + name,
       "Meu objetivo: " + goals[goal],
       investment,
-      "Gostaria de conversar sobre as possibilidades para o meu momento financeiro.",
     ].join("\n\n");
   }
   return WHATSAPP_URL + "?" + new URLSearchParams({ text: message });

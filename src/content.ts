@@ -48,35 +48,35 @@ export const testimonials = [
 
 export const steps = [
   {
-    title: "Conhecemos seu momento",
-    description: "Você conta seus objetivos e como investe hoje.",
+    title: "Entendo seu momento",
+    description: "Você me conta seus objetivos e como investe hoje.",
   },
   {
-    title: "Conversamos sobre as alternativas",
-    description: "Você conhece possibilidades compatíveis com seu perfil.",
+    title: "Apresento as alternativas",
+    description: "Explico as possibilidades compatíveis com seu perfil.",
   },
   {
     title: "Você decide os próximos passos",
-    description: "A assessoria explica as opções. A decisão de investir é sua.",
+    description: "Eu explico os riscos de cada opção e você decide como investir.",
   },
   {
-    title: "Acompanhamos sua jornada",
-    description: "Você pode conversar com a assessora sobre mudanças nos seus planos.",
+    title: "Acompanho seus investimentos",
+    description: "Você pode falar comigo quando seus planos mudarem.",
   },
 ];
 
 export const questions = [
   {
     title: "A conversa tem compromisso?",
-    text: "A conversa inicial é sem compromisso. Se quiser avançar, você pode esclarecer as condições e a remuneração antes de decidir.",
+    text: "A conversa inicial é sem compromisso. Se quiser avançar, você pode tirar comigo suas dúvidas sobre condições e remuneração antes de decidir.",
   },
   {
-    title: "Preciso ter conta na XP?",
-    text: "Você pode conversar sobre a assessoria antes de decidir sobre conta ou transferência.",
+    title: "Preciso já ter conta para conversar?",
+    text: "Não. Você pode falar comigo antes de decidir se quer abrir uma conta ou transferir seus investimentos.",
   },
   {
     title: "Posso conversar se estou começando?",
-    text: "Sim. Você pode conversar sobre seus primeiros passos ou sobre o que já investe.",
+    text: "Sim. Você pode conversar comigo sobre seus primeiros passos ou sobre o que já investe.",
   },
   {
     title: "O atendimento é online?",
@@ -84,6 +84,6 @@ export const questions = [
   },
   {
     title: "Quem decide onde investir?",
-    text: "Você decide. A assessoria explica as alternativas da XP e os riscos de cada uma.",
+    text: "Você decide. Eu explico as alternativas e os riscos de cada uma.",
   },
 ];

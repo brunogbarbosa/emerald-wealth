@@ -91,9 +91,8 @@ section[id], #contato, #perguntas, #privacidade, #conteudo { scroll-margin-top: 
 .wordmark { display: flex; align-items: center; gap: 10px; }
 .wordmark-mark { color: var(--emerald); font: 700 1.36rem/1 var(--display); flex: none; }
 .wordmark-copy { display: grid; gap: 3px; font-size: 0.72rem; line-height: 1.25; }
-.wordmark-copy > span { font-weight: 580; }
+.wordmark-copy > span { color: var(--muted); }
 .wordmark-copy strong { color: var(--white); font-size: 0.74rem; font-weight: 650; }
-.wordmark-copy strong span { color: var(--muted); font-weight: 470; }
 
 .button {
   min-height: 44px;
@@ -465,7 +464,7 @@ body:has(.consent-panel) .mobile-contact { visibility: hidden; }
   .header-inner { gap: 8px; }
   .header-action { padding-inline: 8px; }
   .header-action svg { display: none; }
-  .wordmark-copy strong { line-height: 1.15; }
+  .wordmark-copy > span { line-height: 1.15; }
 }
 
 @media (max-width: 359px) {

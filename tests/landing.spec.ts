@@ -39,6 +39,12 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     .locator("#top")
     .getByRole("form", { name: "Vamos conversar sobre seus investimentos?" });
   await expect(heroForm).toHaveCount(1);
+  await expect(page.locator(".site-header .wordmark")).toContainText("Letícia Cristina");
+  for (const section of [".site-header", "#top"]) {
+    await expect(page.locator(section)).not.toContainText(/InvestSmart|XP Investimentos/i);
+  }
+  await expect(page.locator(".site-footer")).toContainText("InvestSmart");
+  await expect(heroForm.getByRole("button", { name: "Quero falar com a Letícia" })).toBeVisible();
   await expect(page.locator("main form")).toHaveCount(1);
   if (campaignMode || directMode) await page.getByRole("button", { name: "Só essenciais" }).click();
 
@@ -61,7 +67,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
     await page.getByRole("button", { name: "Abrir menu" }).click();
     const menu = page.getByRole("dialog", { name: "Navegação" });
     await expect(menu).toBeVisible();
-    await menu.getByRole("link", { name: "Quero conversar" }).click();
+    await menu.getByRole("link", { name: "Falar com Letícia" }).click();
     await expect(menu).not.toBeVisible();
   } else {
     await page.locator(".header-action").click();
@@ -138,7 +144,7 @@ test("mobile and desktop layout, primary CTA, FAQ and real testimonials", async 
   }
   await page
     .locator(".closing-contact")
-    .getByRole("link", { name: "Quero conversar com uma assessora" })
+    .getByRole("link", { name: "Quero falar com a Letícia" })
     .click();
   await expect(page).toHaveURL(/#contato$/);
   await expect(page.getByLabel("Seu nome")).toBeInViewport();
@@ -165,7 +171,7 @@ test("checks required fields and hands off qualified details without sending a m
   await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
   await page.goto("/?utm_source=meta");
   const form = page.getByRole("form");
-  const submit = form.getByRole("button", { name: "Quero conversar com uma assessora" });
+  const submit = form.getByRole("button", { name: "Quero falar com a Letícia" });
   await submit.click();
   await expect(page.locator("#lead-name:invalid")).toHaveCount(1);
   await form.getByLabel("Seu nome").fill("123");
@@ -182,6 +188,7 @@ test("checks required fields and hands off qualified details without sending a m
   await expect.poll(() => handoffs.length).toBe(1);
   const link = new URL(handoffs[0]);
   expect(link.pathname).toBe("/5524988116465");
+  expect(link.searchParams.get("text")).toContain("Olá, Letícia!");
   expect(link.searchParams.get("text")).toContain("Meu nome: Ana Júlia");
   expect(link.searchParams.get("text")).toContain("Meu objetivo: Quero revisar minha carteira");
   expect(link.searchParams.get("text")).toContain("prefiro informar durante nossa conversa");
@@ -209,11 +216,11 @@ test("checks required fields and hands off qualified details without sending a m
   await page.getByRole("button", { name: "Editar meus dados" }).click();
   await expect(form.getByLabel("Seu nome")).toHaveValue("Ana Júlia");
   await expect(form.locator("#lead-range")).toHaveValue("prefer_not_to_say");
-  await page.getByRole("link", { name: "Chamar no WhatsApp" }).click();
+  await page.getByRole("link", { name: "Chamar a Letícia no WhatsApp" }).click();
   await expect.poll(() => handoffs.length).toBe(3);
-  expect(new URL(handoffs[2]).searchParams.get("text")).not.toMatch(
-    /Ana Júlia|Valor para investimento/,
-  );
+  const directMessage = new URL(handoffs[2]).searchParams.get("text");
+  expect(directMessage).toContain("Olá, Letícia!");
+  expect(directMessage).not.toMatch(/Ana Júlia|Valor para investimento/);
 });
 
 test("consent gates analytics and events contain only generic interactions", async ({
@@ -237,12 +244,12 @@ test("consent gates analytics and events contain only generic interactions", asy
   await page.getByRole("link", { name: "Quero entender minhas possibilidades" }).click();
   await page
     .getByRole("form")
-    .getByRole("button", { name: "Quero conversar com uma assessora" })
+    .getByRole("button", { name: "Quero falar com a Letícia" })
     .click();
   await page.getByLabel("Seu nome").fill("Ana Júlia");
   await page.locator("#lead-goal").selectOption("revisar");
   await page.locator("#lead-range").selectOption("300k_under_500k");
-  await page.getByRole("button", { name: "Quero conversar com uma assessora" }).click();
+  await page.getByRole("button", { name: "Quero falar com a Letícia" }).click();
   await page.getByRole("button", { name: "Ampliar mensagem original" }).click();
   await page.keyboard.press("Escape");
   await page.getByText("O atendimento é online?", { exact: true }).click();
@@ -278,7 +285,7 @@ test("direct tags measure intent without a lead conversion", async ({ page, cont
   await page.getByLabel("Seu nome").fill("Ana Júlia");
   await page.locator("#lead-goal").selectOption("comecar");
   await page.locator("#lead-range").selectOption("not_defined");
-  await page.getByRole("button", { name: "Quero conversar com uma assessora" }).click();
+  await page.getByRole("button", { name: "Quero falar com a Letícia" }).click();
   await page.getByRole("button", { name: "Abrir WhatsApp" }).click();
   const queues = await page.evaluate(() => ({
     google: (window.dataLayer ?? []).map((item) => Array.from(item as ArrayLike<unknown>)),
@@ -302,7 +309,7 @@ test("shows the form before the portrait at narrow mobile widths", async ({ page
   const heading = page.locator("#hero-title");
   const cta = page
     .getByRole("form")
-    .getByRole("button", { name: "Quero conversar com uma assessora" });
+    .getByRole("button", { name: "Quero falar com a Letícia" });
   const portrait = page.locator(".hero-portrait");
   await expect(heading).toHaveCSS("font-family", /Inter/);
   const quickContact = page.locator(".header-action");
@@ -388,7 +395,7 @@ for (const [card, goal, range, label] of investorProfiles) {
     await expect(page.locator("#lead-range")).toHaveValue("");
     await page.getByLabel("Seu nome").fill("Hélio D’Ávila");
     await page.locator("#lead-range").selectOption(range);
-    await page.getByRole("button", { name: "Quero conversar com uma assessora" }).click();
+    await page.getByRole("button", { name: "Quero falar com a Letícia" }).click();
     await expect.poll(() => handoffs.length).toBe(1);
     const destination = new URL(handoffs[0]);
     expect(destination.origin + destination.pathname).toBe("https://wa.me/5524988116465");

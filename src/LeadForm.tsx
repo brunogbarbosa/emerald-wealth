@@ -11,7 +11,7 @@ import {
 } from "../shared/lead";
 import { track } from "./tracking";
 
-export const contactLabel = "Quero conversar com uma assessora";
+export const contactLabel = "Quero falar com a Letícia";
 
 export function WhatsAppLink({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -104,7 +104,7 @@ export function LeadForm({
       <h2 tabIndex={-1} ref={confirmation}>
         Sua mensagem está pronta.
       </h2>
-      <p>Revise a mensagem no WhatsApp e toque em enviar para iniciar a conversa.</p>
+      <p>Revise a mensagem no WhatsApp e envie para conversar com a Letícia.</p>
       <button className="button button--dark" type="button" onClick={openWhatsApp}>
         Abrir WhatsApp <ArrowUpRight size={18} aria-hidden="true" />
       </button>
@@ -137,7 +137,7 @@ export function LeadForm({
       }}
     >
       <h2 id="lead-title">Vamos conversar sobre seus investimentos?</h2>
-      <p id="lead-description">Conheça as possibilidades para o seu momento financeiro.</p>
+      <p id="lead-description">Conte um pouco sobre seu momento para conversar comigo pelo WhatsApp.</p>
       <div className="field field--name">
         <label htmlFor="lead-name">Seu nome</label>
         <div className="field-select">
@@ -146,7 +146,7 @@ export function LeadForm({
             ref={nameInput}
             id="lead-name"
             autoComplete="given-name"
-            placeholder="Como podemos chamar você?"
+            placeholder="Como posso chamar você?"
             defaultValue={draft.name}
             required
             minLength={2}

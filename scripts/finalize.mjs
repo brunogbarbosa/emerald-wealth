@@ -78,7 +78,7 @@ for (const image of ["leticia-retrato-480.avif", "leticia-retrato-760.webp"]) {
   }
 }
 
-await sharp("public/og-image.png.png")
+await sharp("src/assets/leticia-og.png")
   .resize(1200, 630)
   .jpeg({ quality: 87 })
   .toFile("dist/media/og.jpg");

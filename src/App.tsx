@@ -53,10 +53,8 @@ function Wordmark() {
         L·C
       </span>
       <div className="wordmark-copy">
-        <span>Letícia Cristina</span>
-        <strong>
-          XP Investimentos <span>· InvestSmart</span>
-        </strong>
+        <strong>Letícia Cristina</strong>
+        <span>Assessora de investimentos</span>
       </div>
     </div>
   );
@@ -101,7 +99,7 @@ function Header() {
           {links}
         </nav>
         <ContactLink className="button button--outline header-action" position="header">
-          Quero conversar
+          Falar com Letícia
         </ContactLink>
         <button
           className="menu-button"
@@ -132,7 +130,7 @@ function Header() {
               track("cta_click", "header");
             }}
           >
-            Quero conversar
+            Falar com Letícia
           </a>
         </nav>
       </dialog>
@@ -163,8 +161,8 @@ function MobileContact() {
   }, []);
 
   return visible ? (
-    <aside className="mobile-contact" aria-label="Solicitar uma conversa">
-      <ContactLink position="mobile_bar">Quero conversar</ContactLink>
+    <aside className="mobile-contact" aria-label="Falar com Letícia">
+      <ContactLink position="mobile_bar">Falar com Letícia</ContactLink>
     </aside>
   ) : null;
 }
@@ -271,8 +269,8 @@ export default function App() {
                 Invista com mais clareza, <em>estratégia e direção.</em>
               </h1>
               <p className="hero-intro">
-                Com Letícia Cristina, assessora da InvestSmart, vinculada à XP Investimentos, você
-                entende quais alternativas combinam com seu perfil e seus objetivos.
+                Sou Letícia Cristina, assessora de investimentos. Ajudo você a entender quais
+                alternativas combinam com seu perfil e seus objetivos.
               </p>
 
               <div id="contato" className="hero-form" tabIndex={-1}>
@@ -336,7 +334,7 @@ export default function App() {
           <div className="container">
             <div className="service-heading" data-reveal>
               <h2 id="solucao">Em que momento você está?</h2>
-              <p>Escolha um objetivo para iniciar a conversa.</p>
+              <p>Escolha um objetivo para começar a conversar comigo.</p>
             </div>
             <ul className="benefits" data-reveal>
               {benefits.map(({ key, goal, title, text, action }) => {
@@ -372,7 +370,7 @@ export default function App() {
             <div data-reveal>
               <p className="eyebrow">Uma estratégia para o seu momento</p>
               <h2 id="beneficios">Mais clareza para decidir onde investir.</h2>
-              <p>Veja como a assessoria conecta seu perfil às alternativas da XP Investimentos.</p>
+              <p>Ajudo você a comparar alternativas de acordo com seu perfil e seus objetivos.</p>
             </div>
             <ul data-reveal>
               <li>
@@ -423,12 +421,10 @@ export default function App() {
               />
             </figure>
             <div className="about-copy" data-reveal>
-              <p className="eyebrow">Quem vai acompanhar você</p>
+              <p className="eyebrow">Sobre mim</p>
               <h2 id="assessora">Prazer, sou Letícia Cristina.</h2>
-              <p>Sou assessora de investimentos pela InvestSmart, vinculada à XP Investimentos.</p>
               <p>
-                Ajudo você a entender as alternativas de investimento e avaliar o que faz sentido
-                para o seu perfil, de acordo com os seus planos.
+                Acompanho sua carteira e ajudo você a rever suas escolhas quando seus planos mudam.
               </p>
               <p className="about-location">
                 <MapPin size={17} aria-hidden="true" /> Volta Redonda (RJ) · Online em todo o Brasil
@@ -449,13 +445,13 @@ export default function App() {
               <p className="eyebrow">Conversa inicial sem compromisso</p>
               <h2 id="fechamento">Seu próximo passo começa com uma conversa.</h2>
               <p>
-                Conte o que você quer alcançar e conheça as possibilidades para os seus
-                investimentos.
+                Conte comigo para avaliar as possibilidades para seus investimentos de acordo
+                com o que você quer alcançar.
               </p>
               <div className="contact-actions">
                 <ContactLink position="closing" />
                 <WhatsAppLink className="text-link">
-                  <MessageCircle size={16} aria-hidden="true" /> Chamar no WhatsApp
+                  <MessageCircle size={16} aria-hidden="true" /> Chamar a Letícia no WhatsApp
                 </WhatsAppLink>
               </div>
             </div>
