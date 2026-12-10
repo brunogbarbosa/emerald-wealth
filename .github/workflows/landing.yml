@@ -60,9 +60,7 @@ jobs:
       - name: Verificar GTM, consentimento e intenção de contato
         env:
           VITE_TRACKING_PRIVACY_REVIEWED: "true"
-          VITE_GTM_ID: GTM-AAAAAAA
-          VITE_GA4_ID: G-TEST0000
-          VITE_META_PIXEL_ID: "1234567890123"
+          VITE_GTM_ID: GTM-5R6RM99N
           QA_MODE: campaign
         run: |
           bun run build

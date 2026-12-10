@@ -228,25 +228,70 @@ test("consent gates analytics and events contain only generic interactions", asy
   page,
 }) => {
   test.skip(!campaignMode);
-  let scriptRequests = 0;
+  const scriptRequests: string[] = [];
   await context.route(vendors, (route) => {
-    scriptRequests++;
+    scriptRequests.push(route.request().url());
     return route.fulfill({ body: "", contentType: "text/javascript" });
   });
   await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp de teste" }));
+  await page.addInitScript(() => {
+    window.dataLayer = [{ event: "preexisting" }];
+  });
   await page.goto("/?utm_source=meta&utm_campaign=carteira");
   await page.getByRole("button", { name: "Só essenciais" }).click();
-  expect(scriptRequests).toBe(0);
+  expect(scriptRequests).toEqual([]);
+  expect(await page.evaluate(() => window.dataLayer)).toEqual([{ event: "preexisting" }]);
   await page.getByRole("button", { name: "Preferências de cookies" }).click();
   await page.getByRole("checkbox", { name: "Medição de visitas e interações" }).check();
   await page.getByRole("button", { name: "Salvar preferências" }).click();
-  await expect.poll(() => scriptRequests).toBe(1);
+  await expect
+    .poll(() => scriptRequests)
+    .toEqual(["https://www.googletagmanager.com/gtm.js?id=GTM-5R6RM99N"]);
+  expect(await page.evaluate(() => window.dataLayer)).toEqual([
+    { event: "preexisting" },
+    {
+      0: "consent",
+      1: "default",
+      2: {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      },
+    },
+    { 0: "set", 1: "ads_data_redaction", 2: true },
+    {
+      0: "consent",
+      1: "update",
+      2: {
+        analytics_storage: "granted",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      },
+    },
+    {
+      event: "gtm.js",
+      "gtm.start": expect.any(Number),
+      analytics_allowed: true,
+      marketing_allowed: false,
+    },
+    { event: "lp_consent_update", analytics_allowed: true, marketing_allowed: false },
+    expect.objectContaining({
+      event: "lp_page_view",
+      analytics_allowed: true,
+      marketing_allowed: false,
+    }),
+  ]);
   await page.getByRole("link", { name: "Quero entender minhas possibilidades" }).click();
   await page.getByRole("form").getByRole("button", { name: "Quero falar com a Letícia" }).click();
   await page.getByLabel("Seu nome").fill("Ana Júlia");
   await page.locator("#lead-goal").selectOption("revisar");
   await page.locator("#lead-range").selectOption("300k_under_500k");
+  await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
   await page.getByRole("button", { name: "Quero falar com a Letícia" }).click();
+  await page.clock.setFixedTime(new Date("2026-01-01T12:00:01Z"));
+  await page.getByRole("button", { name: "Abrir WhatsApp" }).click();
   await page.getByRole("button", { name: "Ampliar mensagem original" }).click();
   await page.keyboard.press("Escape");
   await page.getByText("O atendimento é online?", { exact: true }).click();
@@ -254,6 +299,23 @@ test("consent gates analytics and events contain only generic interactions", asy
     .poll(() => page.evaluate(() => JSON.stringify(window.dataLayer)))
     .toContain("faq_open");
   const events = await page.evaluate(() => JSON.stringify(window.dataLayer));
+  const intentionalEvents = await page.evaluate(() =>
+    (window.dataLayer ?? []).filter((entry) =>
+      ["form_completed", "whatsapp_click"].includes((entry as { event: string }).event),
+    ),
+  );
+  expect(intentionalEvents).toEqual([
+    expect.objectContaining({
+      event: "form_completed",
+      position: "hero_form",
+      event_id: expect.any(String),
+    }),
+    expect.objectContaining({
+      event: "whatsapp_click",
+      position: "form_whatsapp",
+      event_id: expect.any(String),
+    }),
+  ]);
   for (const name of [
     "lp_page_view",
     "cta_click",
@@ -268,6 +330,72 @@ test("consent gates analytics and events contain only generic interactions", asy
     expect(events).toContain(name);
   expect(events).toContain("carteira");
   expect(events).not.toMatch(/Ana|300k|revisar|wa\.me|generate_lead|lead_created/);
+  expect(scriptRequests).toHaveLength(1);
+});
+
+test("GTM loads once across consent changes and stops events after revocation", async ({
+  context,
+  page,
+}) => {
+  test.skip(!campaignMode);
+  const requests: string[] = [];
+  await context.route(vendors, (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({ body: "", contentType: "text/javascript" });
+  });
+  await page.addInitScript(() => {
+    // Exercise the in-page update path when the browser cannot save preferences.
+    const setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "lc-privacy-v1") throw new Error("Storage unavailable");
+      setItem.call(this, key, value);
+    };
+  });
+  await page.goto("/");
+  const analytics = page.getByRole("checkbox", { name: "Medição de visitas e interações" });
+  const marketing = page.getByRole("checkbox", { name: "Medição e atribuição de anúncios" });
+  const save = page.getByRole("button", { name: "Salvar preferências" });
+  const preferences = page.getByRole("button", { name: "Preferências de cookies" });
+  await page.getByRole("button", { name: "Personalizar" }).click();
+  await marketing.check();
+  await save.click();
+  await expect.poll(() => requests).toHaveLength(1);
+  expect(await page.evaluate(() => window.dataLayer)).toContainEqual(
+    expect.objectContaining({ event: "gtm.js", analytics_allowed: false, marketing_allowed: true }),
+  );
+
+  await preferences.click();
+  await analytics.check();
+  await save.click();
+  await preferences.click();
+  await save.click();
+  await preferences.click();
+  await analytics.uncheck();
+  await marketing.uncheck();
+  await save.click();
+
+  const queue = await page.evaluate(() => window.dataLayer);
+  expect(queue?.slice(-2)).toEqual([
+    {
+      0: "consent",
+      1: "update",
+      2: {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      },
+    },
+    { event: "lp_consent_update", analytics_allowed: false, marketing_allowed: false },
+  ]);
+  const pageViews = queue?.filter((entry) => (entry as { event: string }).event === "lp_page_view");
+  expect(pageViews).toEqual([
+    expect.objectContaining({ analytics_allowed: false, marketing_allowed: true }),
+    expect.objectContaining({ analytics_allowed: true, marketing_allowed: false }),
+  ]);
+  await page.getByRole("link", { name: "Quero entender minhas possibilidades" }).click();
+  expect(await page.evaluate(() => window.dataLayer)).toEqual(queue);
+  expect(requests).toEqual(["https://www.googletagmanager.com/gtm.js?id=GTM-5R6RM99N"]);
 });
 
 test("direct tags measure intent without a lead conversion", async ({ page, context }) => {

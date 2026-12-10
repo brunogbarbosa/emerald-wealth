@@ -64,6 +64,7 @@ const consentKey = "lc-privacy-v1";
 const campaignKey = "lc-campaign-v1";
 let consent: Consent = denied;
 let campaign: Record<string, string> = {};
+let googleConsentInitialized = false;
 let googleLoaded = false;
 let containerLoaded = false;
 let containerAnalyticsPageSent = false;
@@ -119,13 +120,29 @@ function loadScript(src: string) {
   document.head.append(script);
 }
 
+function updateGoogleConsent() {
+  window.gtag?.("consent", "update", {
+    analytics_storage: consent.analytics ? "granted" : "denied",
+    ad_storage: consent.marketing ? "granted" : "denied",
+    ad_user_data: consent.marketing ? "granted" : "denied",
+    ad_personalization: "denied",
+  });
+}
+
+function publishContainerConsent() {
+  window.dataLayer?.push({ event: "lp_consent_update", ...consentFields() });
+}
+
 function configureGoogle() {
+  window.dataLayer ??= [];
   if (!window.gtag) {
-    window.dataLayer ??= [];
     window.gtag = function () {
       // eslint-disable-next-line prefer-rest-params -- Google tag queues an Arguments object.
       window.dataLayer?.push(arguments);
     };
+  }
+  if (!googleConsentInitialized) {
+    googleConsentInitialized = true;
     window.gtag("consent", "default", {
       analytics_storage: "denied",
       ad_storage: "denied",
@@ -135,20 +152,15 @@ function configureGoogle() {
     window.gtag("set", "ads_data_redaction", true);
   }
 
-  window.gtag("consent", "update", {
-    analytics_storage: consent.analytics ? "granted" : "denied",
-    ad_storage: consent.marketing ? "granted" : "denied",
-    ad_user_data: consent.marketing ? "granted" : "denied",
-    ad_personalization: "denied",
-  });
+  updateGoogleConsent();
 
   if (gtm) {
     if (!containerLoaded) {
       containerLoaded = true;
-      window.dataLayer?.push({ "gtm.start": Date.now(), event: "gtm.js" });
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js", ...consentFields() });
       loadScript("https://www.googletagmanager.com/gtm.js?id=" + gtm);
     }
-    window.dataLayer?.push({ event: "lp_consent_update", ...consentFields() });
+    publishContainerConsent();
     const analyticsPage = consent.analytics && !containerAnalyticsPageSent;
     const marketingPage = consent.marketing && !containerMarketingPageSent;
     if (analyticsPage || marketingPage) {
@@ -267,12 +279,8 @@ export function saveConsent(choice: Consent) {
         /* Storage is optional. */
       }
     }
-    window.gtag?.("consent", "update", {
-      analytics_storage: choice.analytics ? "granted" : "denied",
-      ad_storage: choice.marketing ? "granted" : "denied",
-      ad_user_data: choice.marketing ? "granted" : "denied",
-      ad_personalization: "denied",
-    });
+    updateGoogleConsent();
+    if (containerLoaded) publishContainerConsent();
     if (persisted) window.location.reload();
     return;
   }
