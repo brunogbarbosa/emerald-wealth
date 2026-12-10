@@ -10,6 +10,10 @@ Os dados dos campos ficam na memória da página e fazem parte somente da mensag
 
 ## Mensuração opcional
 
+Na Vercel, configure `VITE_GTM_ID=GTM-5R6RM99N` e `VITE_TRACKING_PRIVACY_REVIEWED=true` no escopo **Production**, após revisar as tags e os acionadores do contêiner. Essas são as únicas variáveis que precisam ser configuradas manualmente para o GTM. Seus valores são incorporados no build.
+
+O site usa o snippet JavaScript do GTM após a autorização de medição ou marketing, com consentimento negado por padrão e atualizado antes do carregamento. O iframe `noscript` fica de fora para que o carregamento dependa da escolha feita na página.
+
 | Variável | Uso |
 | --- | --- |
 | VITE_TRACKING_PRIVACY_REVIEWED | Habilita o consentimento e as tags quando o valor é `true` |
@@ -20,20 +24,22 @@ Os dados dos campos ficam na memória da página e fazem parte somente da mensag
 
 Antes de habilitar as tags, revise o contêiner, o fluxo de dados do GA4 e a configuração do Meta Pixel. Desative coleta automática de interações do formulário, cliques de saída, correspondência avançada e captura de dados fornecidos pelo usuário. Mantenha gravação de sessões fora desta página. Use apenas eventos manuais e parâmetros permitidos. Valide a rede após consentir e preencher o formulário usando dados de teste, com o destino do WhatsApp interceptado.
 
-No GTM, condicione cada acionador a `analytics_allowed` ou `marketing_allowed`. Use `event_id` para deduplicação. Configure a tag Google com envio automático de page_view desativado. Use valores de campanha nas UTMs. A sessão guarda parâmetros UTM aceitos após consentimento. A preferência de cookies pode ser alterada no rodapé.
+No GTM, use os eventos personalizados abaixo e condicione cada acionador a `analytics_allowed = true` ou `marketing_allowed = true`, conforme a finalidade da tag. Configure também as verificações de consentimento aplicáveis à tag. Use `event_id` para deduplicar eventos de interação. Configure a tag Google com envio automático de `page_view` desativado. Use identificadores de campanha sem dados pessoais ou financeiros nas UTMs. A sessão guarda parâmetros UTM aceitos após consentimento. A preferência de cookies pode ser alterada no rodapé.
 
 | Evento | Condição |
 | --- | --- |
-| lp_page_view / page_view | Visualização após consentimento |
+| lp_consent_update | Atualização das permissões. Use para acompanhar o estado de consentimento |
+| lp_page_view | Visualização após consentimento, uma vez por categoria autorizada na visita à página |
 | cta_click | Clique para acessar o formulário |
 | objective_selected | Objetivo escolhido, com origem da interação |
 | form_start | Primeiro foco no formulário |
 | form_validation_error | Validação rejeitou um campo |
-| form_completed | Mensagem preparada a partir de um formulário válido |
-| whatsapp_click | Abertura pelo formulário ou por contato direto |
-| testimonial_open / faq_open | Abertura de mensagem original ou de resposta |
+| form_completed | Formulário validado e concluído na página, com a mensagem preparada para o visitante enviar |
+| whatsapp_click | Tentativa de abrir o WhatsApp pelo formulário ou por contato direto |
+| testimonial_open | Abertura de uma mensagem original de depoimento |
+| faq_open | Abertura de uma resposta na seção de dúvidas |
 
-Os eventos usam posição, identificador de deduplicação e atribuição permitida. Nome, objetivo escolhido, patrimônio e URL da mensagem ficam fora dos eventos. No modo direto, o Pixel recebe PageView e WhatsAppClick. No Google Ads, trate a abertura como intenção de contato e mantenha a medição de leads recebidos separada.
+Os eventos de interação usam posição, identificador de deduplicação e atribuição permitida. Nome, objetivo escolhido, patrimônio e URL da mensagem ficam fora dos eventos. No modo direto, o Google Analytics recebe `page_view` e o Pixel recebe `PageView` e `WhatsAppClick`. A confirmação de envio de uma mensagem ou de recebimento de um lead acontece fora da landing page.
 
 - [Guia de publicidade e atuação da CVM](https://conteudo.cvm.gov.br/legislacao/resolucoes/resol178.html)
 - [Guia da ANPD sobre cookies e proteção de dados pessoais](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-cookies-e-protecao-de-dados-pessoais.pdf)
